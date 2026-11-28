@@ -3496,7 +3496,7 @@ end
 
 AutoDungeon = function()
 	LogChange("raid", "raid: preparing")
-	local res = CommF_:InvokeServer("RaidsNpc", "Select", "Ice")
+	local res = CommF_:InvokeServer("RaidsNpc", "Select", "Light")
 	while not Character or not Character.PrimaryPart do
 		task.wait()
 	end
