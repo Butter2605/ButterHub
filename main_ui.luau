@@ -1,6 +1,6 @@
 getgenv().Configs = {
 	Team = "Pirates",
-	FixLag = true,
+	FixLag = false,
 	FPS = 60,
 	WhiteScreen = false,
 	Godhuman = true,
@@ -552,18 +552,17 @@ local function TweenWithRespawnRetry(target, speed, high)
     end
 end
 
--- Auto Dodge for what?
--- task.spawn(function()
--- 	while true do
--- 		pcall(function()
--- 			local char = LocalPlayer.Character
--- 			if char and char.PrimaryPart and char:FindFirstChildOfClass("Humanoid") and char.Humanoid.Health > 0 then
--- 				CommE:FireServer("Dodge", nil, 30, true, workspace:GetServerTimeNow())
--- 			end
--- 		end)
--- 		task.wait(2.5)
--- 	end
--- end)
+task.spawn(function()
+	while true do
+		pcall(function()
+			local char = LocalPlayer.Character
+			if char and char.PrimaryPart and char:FindFirstChildOfClass("Humanoid") and char.Humanoid.Health > 0 then
+				CommE:FireServer("Dodge", nil, 30, true, workspace:GetServerTimeNow())
+			end
+		end)
+		task.wait(2.5)
+	end
+end)
 
 task.spawn(function()
 	while task.wait(0.5) do
@@ -644,7 +643,8 @@ end
 local function GetElite()
 	for _, v in {"Diablo", "Deandre", "Urban", "Tyrant of the Skies"} do
 		local e = ReplicatedStorage:FindFirstChild(v) or workspace.Enemies:FindFirstChild(v)
-		if e and e:FindFirstChild("Humanoid") then
+		local hum = e and e:FindFirstChildOfClass("Humanoid")
+		if hum and hum.Health > 0 then
 			return e
 		end
 	end
@@ -989,36 +989,39 @@ local function Seabeast()
 end
 
 local function KillMonster(_v)
-    LogChange("combat_target", "combat: target " .. string.lower(tostring(_v)))
-    SetStatus("combat | target " .. string.lower(tostring(_v)))
+	LogChange("combat_target", "combat: target " .. string.lower(tostring(_v)))
+	SetStatus("combat | target " .. string.lower(tostring(_v)))
 	while not (Character and Character:FindFirstChildOfClass("Humanoid")) do
 		task.wait()
 	end
-	if IsAlive(_v) > 0 then
-		for _, v2 in {workspace.Enemies, ReplicatedStorage} do
-			for _, v in v2:GetChildren() do
-				if v.Name:find(_v) and v.PrimaryPart and v:FindFirstChildOfClass("Humanoid") then
-					repeat
-						task.wait()
-						if not v or not v.PrimaryPart or not v:FindFirstChildOfClass("Humanoid") or v.Humanoid.Health <= 0 then
-							break
+	if Character.Humanoid.Health <= 0 then
+		return
+	end
+	for _, container in {workspace.Enemies, ReplicatedStorage} do
+		for _, v in container:GetChildren() do
+			if v:IsA("Model") and v.Name:find(_v, 1, true) and v.PrimaryPart and IsAlive(v) then
+				local startTime = tick()
+				repeat
+					task.wait()
+					if not IsAlive(v) or not v.PrimaryPart then
+						break
+					end
+					Tween(v.PrimaryPart.Position + Vector3.new(0, 25, 7), 350)
+					if LocalPlayer:DistanceFromCharacter(v.PrimaryPart.Position) <= 200 then
+						Tween(v.PrimaryPart.Position + Vector3.new(0, 25, 7), math.huge)
+						if LocalPlayer:DistanceFromCharacter(v.PrimaryPart.Position) <= 50 then
+							EquipWeapon()
+							Attack()
 						end
-						Tween(v.PrimaryPart.Position + Vector3.new(0, 25, 7), 350)
-						if LocalPlayer:DistanceFromCharacter(v.PrimaryPart.CFrame.Position) <= 200 then
-							Tween(v.PrimaryPart.Position + Vector3.new(0, 25, 7), math.huge)
-							if LocalPlayer:DistanceFromCharacter(v.PrimaryPart.CFrame.Position) <= 50 then
-								EquipWeapon()
-								Attack()
-							end
-						end
-					until not v
-						or not v.PrimaryPart
-						or not v:FindFirstChildOfClass("Humanoid")
-						or v.Humanoid.Health <= 0
-						or Character.Humanoid.Health <= 0
-						or not Character:FindFirstChild("Humanoid")
-					break
+					end
+				until not IsAlive(v)
+					or not v.PrimaryPart
+					or Character.Humanoid.Health <= 0
+					or (tick() - startTime) >= 60
+				if not IsAlive(v) then
+					DeadMobs[v] = true
 				end
+				return
 			end
 		end
 	end
@@ -1298,7 +1301,7 @@ local function GetMonsterName()
 			return name
 		end
 	end
-	return ""
+	return false
 end
 
 local function LoadItem(v, t)
@@ -2249,9 +2252,7 @@ local function FarmLevelLogic()
 								end
 							end
 						until not v2 or not v2:FindFirstChildOfClass("Humanoid") or v2.Humanoid.Health == 0
-						pcall(function()
-							v2:Destroy()
-						end)
+						DeadMobs[v2] = true -- không Destroy: để game tự chạy hiệu ứng chết
 						if not CheckMonster("Shanda") then
 							break
 						end
@@ -2297,9 +2298,7 @@ local function FarmLevelLogic()
 							or not v2:FindFirstChildOfClass("Humanoid")
 							or v2:FindFirstChildOfClass("Humanoid").Health <= 0
 							or not v2.Name:find("God's Guard")
-						pcall(function()
-							v2:Destroy()
-						end)
+						DeadMobs[v2] = true -- không Destroy: để game tự chạy hiệu ứng chết
 						if not CheckMonster("God's Guard") then
 							break
 						end
@@ -2365,8 +2364,7 @@ local function FarmLevelLogic()
 							or (tick() - startKillThisNPC) >= 30
 						-- edit
 						if not IsAlive(v) then
-							DeadMobs[v] = true
-							pcall(function() v:Destroy() end)
+							DeadMobs[v] = true -- không Destroy: để game tự chạy hiệu ứng chết
 						end
 						if not CheckMonster(GetMonsterName()) then
 							break
@@ -2428,7 +2426,7 @@ local function FarmBoneLogic()
 					Attack()
 				end
 			end
-		until not mob or not mob.PrimaryPart or not mob:FindFirstChildOfClass("Humanoid") or IsAlive(mob) or (tick() - startKillThisNPC) >= 30
+		until not mob or not mob.PrimaryPart or not mob:FindFirstChildOfClass("Humanoid") or not IsAlive(mob) or (tick() - startKillThisNPC) >= 30
 	else
         LogChange("bone_target", "bone: waiting for spawn")
         SetStatus("bone farm | waiting for spawn")
@@ -2492,7 +2490,7 @@ local function FarmKataLogic()
 				end
 			until not mob
 				or not mob:FindFirstChild("Humanoid")
-				or IsAlive(mob)
+				or not IsAlive(mob)
 				or not mob:FindFirstChild("HumanoidRootPart")
 				or (tick() - startKillThisNPC) >= 30
 		end
@@ -3136,7 +3134,7 @@ AutoDungeon = function()
             LogChange("raid_state", "raid: clearing island")
 			SetStatus("raid | clearing island")
 			for _, v in workspace.Enemies:GetChildren() do
-				if v.PrimaryPart and v:FindFirstChildOfClass("Humanoid") and IsAlive(mob) and LocalPlayer:DistanceFromCharacter(v.PrimaryPart.Position) <= 2000 then
+				if v.PrimaryPart and v:FindFirstChildOfClass("Humanoid") and IsAlive(v) and LocalPlayer:DistanceFromCharacter(v.PrimaryPart.Position) <= 2000 then
 					repeat
 						task.wait()
 						pcall(sethiddenproperty, LocalPlayer, "SimulationRadius", math.huge)
@@ -3153,7 +3151,7 @@ AutoDungeon = function()
 					until not v
 						or not v.PrimaryPart
 						or not v:FindFirstChildOfClass("Humanoid")
-						or v:FindFirstChildOfClass("Humanoid").Health == 0
+						or not IsAlive(v)
 					break
 				end
 			end
@@ -3422,21 +3420,28 @@ task.spawn(function()
 			DoRaceV3()
 		elseif Config.CursedDualKatana and World.Sea3() and GetElite() then
             LogChange("main_mode", "mode: farm elite")
-			pcall(function()
+			local eliteOk, eliteErr = pcall(function()
 				for _, v2 in {workspace.Enemies, ReplicatedStorage} do
 					for _, v in v2:GetChildren() do
-						if v:IsA("Model") and v:GetAttribute("Level") and v:FindFirstChild("Humanoid") and v.Humanoid.Health > 0 then
+						if v:IsA("Model") and v:GetAttribute("Level") and IsAlive(v) then
 							if table.find({"Tyrant of the Skies", "Diablo", "Urban", "Deandre"}, v.Name) then
-								if QuestController.CurrentQuest:find(v.Name) then
+								local currentQuest = tostring(QuestController.CurrentQuest or "")
+								if currentQuest:find(v.Name, 1, true) then
 									return KillMonster(v.Name)
 								else
 									CommF_:InvokeServer("EliteHunter")
+									task.wait(0.5)
+									return
 								end
 							end
 						end
 					end
 				end
 			end)
+			if not eliteOk then
+				warn("[elite] lỗi: " .. tostring(eliteErr))
+				task.wait(1)
+			end
 		elseif Config.SkullGuitar and LocalPlayer.Data.Level.Value >= 2300 then
             LogChange("main_mode", "mode: skull guitar")
 			GetSG()
@@ -3594,15 +3599,14 @@ task.spawn(function()
 			end
 		end
 
-		-- Cập nhật level / beli / frag mỗi 15 giây
+		-- Cập nhật level / beli mỗi giây
 		task.spawn(function()
-			while task.wait(15) do
+			while task.wait(1) do
 				pcall(function()
 					InfoPara:SetDesc(string.format(
-						"Level: %s\nBeli: %s\nFragment: %s",
+						"Level: %s\nBeli: %s",
 						tostring(LocalPlayer.Data.Level.Value),
-						tostring(LocalPlayer.Data.Beli.Value),
-						tostring(LocalPlayer)
+						tostring(LocalPlayer.Data.Beli.Value)
 					))
 				end)
 			end

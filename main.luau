@@ -1,8 +1,9 @@
+-- Skidded by Butter2605
+-- Obfuscation later
+
 getgenv().Configs = {
 	Team = "Pirates",
 	FixLag = true,
-	FPS = 60,
-	WhiteScreen = false,
 	Godhuman = true,
 	Saber = true,
 	CursedDualKatana = true,
@@ -11,6 +12,7 @@ getgenv().Configs = {
 }
 
 -- load cpu reducer
+-- when unfocused: 5fps - disable 3D
 loadstring(game:HttpGet("https://raw.githubusercontent.com/Exunys/Roblox-Unfocused-Window-Optimization/main/Main.lua"))()
 
 local Config = getgenv().Configs
@@ -58,10 +60,6 @@ TeleportService.TeleportInitFailed:Connect(function(player, result, err)
 	end
 end)
 
-if Config.WhiteScreen then
-	RunService:Set3dRenderingEnabled(false)
-	print("white screen applied")
-end
 if Config.FixLag then
 	pcall(function()
 		for _,v in pairs(Lighting:GetChildren()) do
@@ -99,11 +97,6 @@ if Config.FixLag then
 		end
 	end)
 	print("lag fix applied")
-end
-
-if Config.FPS then
-	setfpscap(Config.FPS)
-	print("fps cap set to " .. Config.FPS)
 end
 
 print("waiting for team...")
@@ -146,6 +139,7 @@ pcall(function()
 	end)
 end)
 
+-- fix velo
 task.spawn(function()
 	while true do
 		local hrp = Character:FindFirstChild("HumanoidRootPart")
@@ -161,6 +155,7 @@ task.spawn(function()
 	end
 end)
 
+-- disable collision
 RunService.Stepped:Connect(function()
 	if Character ~= nil then
 		for _, child in Character:GetDescendants() do
@@ -172,12 +167,12 @@ RunService.Stepped:Connect(function()
 end)
 
 local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "KaitunUIKrita"
+ScreenGui.Name = "KaitunUIButter"
 ScreenGui.ResetOnSpawn = false
 ScreenGui.IgnoreGuiInset = true
 ScreenGui.Parent = LocalPlayer.PlayerGui
 local frame = Instance.new("Frame", ScreenGui)
-frame.Size = UDim2.new(0, 560, 0, 130)
+frame.Size = UDim2.new(0, 360, 0, 100)
 frame.Position = UDim2.new(0.5, -280, 0, 60)
 frame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 frame.BackgroundTransparency = 0.05
@@ -202,16 +197,16 @@ layout.Padding = UDim.new(0, 6)
 local title = Instance.new("TextLabel", frame)
 title.Size = UDim2.new(1, -20, 0, 35)
 title.BackgroundTransparency = 1
-title.Text = "krita++ | initializing"
-title.Font = Enum.Font.GothamBold
-title.TextSize = 24
+title.Text = "Butter2605 | Initializing..."
+title.Font = Enum.Font.RobotoMono
+title.TextSize = 20
 title.TextColor3 = Color3.fromRGB(255, 255, 255)
 title.LayoutOrder = 1
 local timeLabel = Instance.new("TextLabel", frame)
 timeLabel.Size = UDim2.new(1, -20, 0, 30)
 timeLabel.BackgroundTransparency = 1
 timeLabel.Text = "00:00:00"
-timeLabel.Font = Enum.Font.GothamSemibold
+timeLabel.Font = Enum.Font.Roboto
 timeLabel.TextSize = 18
 timeLabel.TextColor3 = Color3.fromRGB(226, 246, 255)
 timeLabel.LayoutOrder = 3
@@ -230,6 +225,7 @@ task.spawn(function()
 end)
 print("ui initialized")
 
+-- anti AC
 pcall(function()
     assert(getrawmetatable)
     local grm = getrawmetatable(game)
@@ -319,12 +315,12 @@ local LastTravel = 0
 
 local function RunTween(v, high)
     while not Character or not Character.PrimaryPart or not Character:FindFirstChild("Humanoid") do
-        LogChange("tween_wait", "tween: waiting for character")
+        LogChange("tween_wait", "Tween: Waiting for character")
         task.wait()
     end
     local rootPart = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
     if not rootPart then
-        LogChange("tween_root", "tween: root missing")
+        LogChange("tween_root", "Tween: Root missing")
         return
     end
     if typeof(v) == "CFrame" then
@@ -348,7 +344,7 @@ local function RunTween(v, high)
     end
     local travelTime = distance / speed
     if distance >= 1000 then
-        LogChange("long_tween", "tween: long travel")
+        LogChange("long_tween", "Tween: Long travel")
     end
     tw = TweenService:Create(rootPart, TweenInfo.new(travelTime, Enum.EasingStyle.Linear, Enum.EasingDirection.Out), { CFrame = finalCFrame })
     tw:Play()
@@ -371,7 +367,7 @@ end
 local function SmartTween(t)
     if World.Sea3() then
         if not CheckItem("Valkyrie Helm") then
-            LogChange("entrance_block", "travel: missing valkyrie helm")
+            LogChange("entrance_block", "Travel: Cannot use portals")
             return
         end
     end
@@ -465,10 +461,10 @@ local function TweenWithRespawnRetry(target, speed, high)
         local currentHumanoid = currentCharacter and currentCharacter:FindFirstChildOfClass("Humanoid")
         local currentRoot = currentCharacter and currentCharacter:FindFirstChild("HumanoidRootPart")
         if not currentCharacter or not currentHumanoid or currentHumanoid.Health <= 0 or not currentRoot then
-            LogChange("respawn_wait", "tween: waiting for respawn")
+            LogChange("respawn_wait", "Tween: Waiting for respawn")
         end
         local startCharacter, humanoid, root = WaitForAliveCharacter()
-        LogChange("respawn_wait", "tween: character ready")
+        LogChange("respawn_wait", "Tween: Character ready")
         local died = false
         local activeTween = nil
 
@@ -887,6 +883,7 @@ Hop = function(k, W)
 	end
 end
 
+--[[
 local BringMob = function(v, s)
 	if not Character or not Character.PrimaryPart then
 		return
@@ -912,6 +909,41 @@ local BringMob = function(v, s)
 		end
 	end
 end
+]]--
+
+-- New BringMob - test
+local BringMob = function(v, s)
+	local root = Character and Character:FindFirstChild("HumanoidRootPart")
+	if not root then
+		return
+	end
+
+	-- Điểm gom: ngay dưới nhân vật, nên luôn nằm trong tầm đánh 35 studs của Attack()
+	local point = root.Position + Vector3.new(0, -12, 0)
+
+	local count = 0
+	for _, x in workspace.Enemies:GetChildren() do
+		local hrp = x:FindFirstChild("HumanoidRootPart")
+		if hrp and IsAlive(x) and (not v or x.Name == v)
+			and (hrp.Position - root.Position).Magnitude <= 250
+			and isnetworkowner(hrp) then
+			hrp.CFrame = CFrame.new(point)
+			hrp.AssemblyLinearVelocity = Vector3.zero
+			hrp.CanCollide = false
+			count += 1
+			if count >= 6 then
+				break
+			end
+		end
+	end
+end
+
+-- Mở rộng vùng mô phỏng để kéo được nhiều quái hơn (chạy một lần, lặp mỗi giây)
+task.spawn(function()
+	while task.wait(1) do
+		pcall(sethiddenproperty, LocalPlayer, "SimulationRadius", math.huge)
+	end
+end)
 
 local function WaitUntilNoBusy()
 	pcall(function()
@@ -2217,9 +2249,9 @@ local function CheckDataLevel()
 end
 local function FarmLevelLogic()
 	local levelData = CheckDataLevel()
-    LogChange("farm_band", "farm: level band " .. tostring(levelData))
+    LogChange("farm_band", "Level Farm - type: " .. tostring(levelData))
 	if levelData == 2 then
-        LogChange("farm_target", "farm: targeting shanda")
+        LogChange("farm_target", "Level Farm: Shandas")
         SetStatus("farm | targeting shanda | lv " .. tostring(LocalPlayer.Data.Level.Value))
 		local foundMob = false
 		for _, v in {workspace.Enemies, ReplicatedStorage} do
@@ -2244,7 +2276,7 @@ local function FarmLevelLogic()
 							end
 						until not v2 or not v2:FindFirstChildOfClass("Humanoid") or v2.Humanoid.Health == 0
 						pcall(function()
-							v2:Destroy()
+							DeadMobs[v2] = true
 						end)
 						if not CheckMonster("Shanda") then
 							break
@@ -2263,7 +2295,7 @@ local function FarmLevelLogic()
 			end
 		end
 	elseif levelData == 3 then
-        LogChange("farm_target", "farm: targeting god's guard")
+        LogChange("farm_target", "Level Farm: God's Guard")
         SetStatus("farm | targeting god's guard | lv " .. tostring(LocalPlayer.Data.Level.Value))
 		local foundMob = false
 		for _, v in {workspace.Enemies, ReplicatedStorage} do
@@ -2292,7 +2324,7 @@ local function FarmLevelLogic()
 							or v2:FindFirstChildOfClass("Humanoid").Health <= 0
 							or not v2.Name:find("God's Guard")
 						pcall(function()
-							v2:Destroy()
+							DeadMobs[v2] = true
 						end)
 						if not CheckMonster("God's Guard") then
 							break
@@ -2312,7 +2344,7 @@ local function FarmLevelLogic()
 		end
 	elseif levelData == 4 or levelData == 1 then
 		if GetMonsterName() then
-            LogChange("farm_target", "farm: targeting quest mob")
+            LogChange("farm_target", "Level Farm: Quests")
             SetStatus("farm | targeting quest mob | lv " .. tostring(LocalPlayer.Data.Level.Value))
 			for _, v2 in {workspace.Enemies, ReplicatedStorage} do
 				for _, v in v2:GetChildren() do
@@ -2346,7 +2378,7 @@ local function FarmLevelLogic()
 							end
 
 							-- edit
-							if tick() - lastHpChange >= 6 then
+							if tick() - lastHpChange >= 4 then
 								DeadMobs[v] = true
 								break
 							end
@@ -2360,7 +2392,7 @@ local function FarmLevelLogic()
 						-- edit
 						if not IsAlive(v) then
 							DeadMobs[v] = true
-							pcall(function() v:Destroy() end)
+							-- pcall(function() v:Destroy() end)
 						end
 						if not CheckMonster(GetMonsterName()) then
 							break
@@ -2394,7 +2426,7 @@ boneNPCs = {
 	"Posessed Mummy",
 }
 local function FarmBoneLogic()
-    LogChange("bone_farm", "bone: searching for mobs")
+    LogChange("bone_farm", "Farm Bone: searching for mobs")
 	local mob = nil
 	local min = math.huge
 	for _, v in workspace.Enemies:GetChildren() do
@@ -2407,8 +2439,8 @@ local function FarmBoneLogic()
 		end
 	end
 	if mob and mob.PrimaryPart and mob:FindFirstChildOfClass("Humanoid") and IsAlive(mob) then
-        LogChange("bone_target", "bone: farming " .. string.lower(mob.Name))
-        SetStatus("bone farm | " .. string.lower(mob.Name))
+        LogChange("bone_target", "Farm Bone: Farming " .. mob.Name)
+        SetStatus("bone farm | " .. mob.Name)
 		TakeQuestBone(mob.Name)
 		startKillThisNPC = tick()
 		repeat
@@ -2424,20 +2456,20 @@ local function FarmBoneLogic()
 			end
 		until not mob or not mob.PrimaryPart or not mob:FindFirstChildOfClass("Humanoid") or not IsAlive(mob) or (tick() - startKillThisNPC) >= 30
 	else
-        LogChange("bone_target", "bone: waiting for spawn")
+        LogChange("bone_target", "Farm Bone: Waiting for spawn")
         SetStatus("bone farm | waiting for spawn")
 		Tween(CFrame.new(-9515, 164, 5786), 350).Completed:Wait()
 	end
 end
 
 local function FarmKataLogic()
-    LogChange("cake_farm", "cake: checking prince")
+    LogChange("cake_farm", "Farm Cake: Checking...")
 	Travel.Sea3()
 	if LocalPlayer:DistanceFromCharacter(Vector3.new(-2132, 70, -12319)) >= 1200 and not GetCakePrince() then
 		Tween(CFrame.new(-2251, 146, -12196), 350).Completed:Wait()
 	end
 	if GetCakePrince() then
-        LogChange("cake_target", "cake: fighting cake prince")
+        LogChange("cake_target", "Farm Cake: Fighting Cake Prince...")
         SetStatus("cake farm | fighting cake prince")
 		local Target = GetCakePrince()
 		repeat
@@ -2469,8 +2501,8 @@ local function FarmKataLogic()
 			end
 		end
 		if mob and table.find(MobsCakePrince, mob.Name) and mob:FindFirstChild("Humanoid") and mob:FindFirstChild("HumanoidRootPart") and IsAlive(mob) then
-            LogChange("cake_target", "cake: farming " .. string.lower(mob.Name))
-            SetStatus("cake farm | " .. string.lower(mob.Name))
+            LogChange("cake_target", "Farm Cake: Farming " .. mob.Name)
+            SetStatus("cake farm | " .. mob.Name)
 			TakeQuestCake(mob.Name)
 			startKillThisNPC = tick()
 			repeat
