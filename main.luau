@@ -910,11 +910,11 @@ local BringMob = function(v, s)
 end
 
 -- Mở rộng vùng mô phỏng để kéo được nhiều quái hơn (chạy một lần, lặp mỗi giây)
-task.spawn(function()
-	while task.wait(1) do
-		pcall(sethiddenproperty, LocalPlayer, "SimulationRadius", math.huge)
-	end
-end)
+-- task.spawn(function()
+-- 	while task.wait(1) do
+-- 		pcall(sethiddenproperty, LocalPlayer, "SimulationRadius", math.huge)
+-- 	end
+-- end)
 
 --[[ New BringMob - test
 local BringMob = function(v, s)
