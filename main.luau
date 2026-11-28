@@ -1,6 +1,6 @@
 getgenv().Configs = {
 	Team = "Pirates",
-	FixLag = false,
+	FixLag = true,
 	FPS = 60,
 	WhiteScreen = false,
 	Godhuman = true,
@@ -546,17 +546,18 @@ local function TweenWithRespawnRetry(target, speed, high)
     end
 end
 
-task.spawn(function()
-	while true do
-		pcall(function()
-			local char = LocalPlayer.Character
-			if char and char.PrimaryPart and char:FindFirstChildOfClass("Humanoid") and char.Humanoid.Health > 0 then
-				CommE:FireServer("Dodge", nil, 30, true, workspace:GetServerTimeNow())
-			end
-		end)
-		task.wait(2.5)
-	end
-end)
+-- Auto Dodge for what?
+-- task.spawn(function()
+-- 	while true do
+-- 		pcall(function()
+-- 			local char = LocalPlayer.Character
+-- 			if char and char.PrimaryPart and char:FindFirstChildOfClass("Humanoid") and char.Humanoid.Health > 0 then
+-- 				CommE:FireServer("Dodge", nil, 30, true, workspace:GetServerTimeNow())
+-- 			end
+-- 		end)
+-- 		task.wait(2.5)
+-- 	end
+-- end)
 
 task.spawn(function()
 	while task.wait(0.5) do
