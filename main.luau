@@ -883,7 +883,6 @@ Hop = function(k, W)
 	end
 end
 
---[[
 local BringMob = function(v, s)
 	if not Character or not Character.PrimaryPart then
 		return
@@ -892,9 +891,9 @@ local BringMob = function(v, s)
 	for _, x in workspace.Enemies:GetChildren() do
 		local h = x:FindFirstChildOfClass("Humanoid")
 		-- if x.PrimaryPart and h and h.Health > 0 and (not v or x.Name == v) and LocalPlayer:DistanceFromCharacter(x.PrimaryPart.Position) <= 180 then
-		if x.PrimaryPart and IsAlive(x) and (not v or x.Name == v) and LocalPlayer:DistanceFromCharacter(x.PrimaryPart.Position) <= 180 then	
+		if x.PrimaryPart and IsAlive(x) and (not v or x.Name == v) and LocalPlayer:DistanceFromCharacter(x.PrimaryPart.Position) <= 250 then	
 			targets[#targets + 1] = x
-			if #targets == 3 then
+			if #targets == 5 then
 				break
 			end
 		end
@@ -909,9 +908,15 @@ local BringMob = function(v, s)
 		end
 	end
 end
-]]--
 
--- New BringMob - test
+-- Mở rộng vùng mô phỏng để kéo được nhiều quái hơn (chạy một lần, lặp mỗi giây)
+task.spawn(function()
+	while task.wait(1) do
+		pcall(sethiddenproperty, LocalPlayer, "SimulationRadius", math.huge)
+	end
+end)
+
+--[[ New BringMob - test
 local BringMob = function(v, s)
 	local root = Character and Character:FindFirstChild("HumanoidRootPart")
 	if not root then
@@ -937,13 +942,7 @@ local BringMob = function(v, s)
 		end
 	end
 end
-
--- Mở rộng vùng mô phỏng để kéo được nhiều quái hơn (chạy một lần, lặp mỗi giây)
-task.spawn(function()
-	while task.wait(1) do
-		pcall(sethiddenproperty, LocalPlayer, "SimulationRadius", math.huge)
-	end
-end)
+]]--
 
 local function WaitUntilNoBusy()
 	pcall(function()
