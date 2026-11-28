@@ -638,9 +638,7 @@ local function GetElite()
 	for _, v in {"Diablo", "Deandre", "Urban", "Tyrant of the Skies"} do
 		local e = ReplicatedStorage:FindFirstChild(v) or workspace.Enemies:FindFirstChild(v)
 		if e and e:FindFirstChild("Humanoid") then
-			if e.Humanoid.Health > 0 then
-				return e
-			end
+			return e
 		end
 	end
 	return false
