@@ -890,10 +890,9 @@ local BringMob = function(v, s)
 	local targets = {}
 	for _, x in workspace.Enemies:GetChildren() do
 		local h = x:FindFirstChildOfClass("Humanoid")
-		-- if x.PrimaryPart and h and h.Health > 0 and (not v or x.Name == v) and LocalPlayer:DistanceFromCharacter(x.PrimaryPart.Position) <= 180 then
-		if x.PrimaryPart and IsAlive(x) and (not v or x.Name == v) and LocalPlayer:DistanceFromCharacter(x.PrimaryPart.Position) <= 250 then	
+		if x.PrimaryPart and h and IsAlive(x) and (not v or x.Name == v) and LocalPlayer:DistanceFromCharacter(x.PrimaryPart.Position) <= 180 then
 			targets[#targets + 1] = x
-			if #targets == 5 then
+			if #targets == 3 then
 				break
 			end
 		end
@@ -908,41 +907,6 @@ local BringMob = function(v, s)
 		end
 	end
 end
-
--- Mở rộng vùng mô phỏng để kéo được nhiều quái hơn (chạy một lần, lặp mỗi giây)
--- task.spawn(function()
--- 	while task.wait(1) do
--- 		pcall(sethiddenproperty, LocalPlayer, "SimulationRadius", math.huge)
--- 	end
--- end)
-
---[[ New BringMob - test
-local BringMob = function(v, s)
-	local root = Character and Character:FindFirstChild("HumanoidRootPart")
-	if not root then
-		return
-	end
-
-	-- Điểm gom: ngay dưới nhân vật, nên luôn nằm trong tầm đánh 35 studs của Attack()
-	local point = root.Position + Vector3.new(0, -12, 0)
-
-	local count = 0
-	for _, x in workspace.Enemies:GetChildren() do
-		local hrp = x:FindFirstChild("HumanoidRootPart")
-		if hrp and IsAlive(x) and (not v or x.Name == v)
-			and (hrp.Position - root.Position).Magnitude <= 250
-			and isnetworkowner(hrp) then
-			hrp.CFrame = CFrame.new(point)
-			hrp.AssemblyLinearVelocity = Vector3.zero
-			hrp.CanCollide = false
-			count += 1
-			if count >= 6 then
-				break
-			end
-		end
-	end
-end
-]]--
 
 local function WaitUntilNoBusy()
 	pcall(function()
@@ -2248,9 +2212,9 @@ local function CheckDataLevel()
 end
 local function FarmLevelLogic()
 	local levelData = CheckDataLevel()
-    LogChange("farm_band", "Level Farm - type: " .. tostring(levelData))
+    LogChange("farm_band", "farm: level band " .. tostring(levelData))
 	if levelData == 2 then
-        LogChange("farm_target", "Level Farm: Shandas")
+        LogChange("farm_target", "farm: targeting shanda")
         SetStatus("farm | targeting shanda | lv " .. tostring(LocalPlayer.Data.Level.Value))
 		local foundMob = false
 		for _, v in {workspace.Enemies, ReplicatedStorage} do
@@ -2294,7 +2258,7 @@ local function FarmLevelLogic()
 			end
 		end
 	elseif levelData == 3 then
-        LogChange("farm_target", "Level Farm: God's Guard")
+        LogChange("farm_target", "farm: targeting god's guard")
         SetStatus("farm | targeting god's guard | lv " .. tostring(LocalPlayer.Data.Level.Value))
 		local foundMob = false
 		for _, v in {workspace.Enemies, ReplicatedStorage} do
@@ -2343,8 +2307,8 @@ local function FarmLevelLogic()
 		end
 	elseif levelData == 4 or levelData == 1 then
 		if GetMonsterName() then
-            LogChange("farm_target", "Level Farm: Quests")
-            SetStatus("Level Farm | Quest | Lv. " .. tostring(LocalPlayer.Data.Level.Value))
+            LogChange("farm_target", "farm: targeting quest mob")
+            SetStatus("farm | targeting quest mob | lv " .. tostring(LocalPlayer.Data.Level.Value))
 			for _, v2 in {workspace.Enemies, ReplicatedStorage} do
 				for _, v in v2:GetChildren() do
 					if v.Name == GetMonsterName() and v.PrimaryPart and v:FindFirstChildOfClass("Humanoid") and v:FindFirstChildOfClass("Humanoid").Health > 0 then
@@ -2401,7 +2365,7 @@ local function FarmLevelLogic()
 			end
 		else
             LogChange("farm_target", "farm: waiting for quest mob")
-            SetStatus("Level Farm | Waiting for mobs | lv " .. tostring(LocalPlayer.Data.Level.Value))
+            SetStatus("farm | waiting for quest mob | lv " .. tostring(LocalPlayer.Data.Level.Value))
 			TakeQuest()
 			for _, v in {ReplicatedStorage.FortBuilderReplicatedSpawnPositionsFolder, workspace._WorldOrigin.EnemySpawns} do
 				for _, v2 in v:GetChildren() do
@@ -2425,7 +2389,7 @@ boneNPCs = {
 	"Posessed Mummy",
 }
 local function FarmBoneLogic()
-    LogChange("bone_farm", "Farm Bone: searching for mobs")
+    LogChange("bone_farm", "bone: searching for mobs")
 	local mob = nil
 	local min = math.huge
 	for _, v in workspace.Enemies:GetChildren() do
@@ -2438,8 +2402,8 @@ local function FarmBoneLogic()
 		end
 	end
 	if mob and mob.PrimaryPart and mob:FindFirstChildOfClass("Humanoid") and IsAlive(mob) then
-        LogChange("bone_target", "Farm Bone: Farming " .. mob.Name)
-        SetStatus("bone farm | " .. mob.Name)
+        LogChange("bone_target", "bone: farming " .. string.lower(mob.Name))
+        SetStatus("bone farm | " .. string.lower(mob.Name))
 		TakeQuestBone(mob.Name)
 		startKillThisNPC = tick()
 		repeat
@@ -2455,20 +2419,20 @@ local function FarmBoneLogic()
 			end
 		until not mob or not mob.PrimaryPart or not mob:FindFirstChildOfClass("Humanoid") or not IsAlive(mob) or (tick() - startKillThisNPC) >= 30
 	else
-        LogChange("bone_target", "Farm Bone: Waiting for spawn")
+        LogChange("bone_target", "bone: waiting for spawn")
         SetStatus("bone farm | waiting for spawn")
 		Tween(CFrame.new(-9515, 164, 5786), 350).Completed:Wait()
 	end
 end
 
 local function FarmKataLogic()
-    LogChange("cake_farm", "Farm Cake: Checking...")
+    LogChange("cake_farm", "cake: checking prince")
 	Travel.Sea3()
 	if LocalPlayer:DistanceFromCharacter(Vector3.new(-2132, 70, -12319)) >= 1200 and not GetCakePrince() then
 		Tween(CFrame.new(-2251, 146, -12196), 350).Completed:Wait()
 	end
 	if GetCakePrince() then
-        LogChange("cake_target", "Farm Cake: Fighting Cake Prince...")
+        LogChange("cake_target", "cake: fighting cake prince")
         SetStatus("cake farm | fighting cake prince")
 		local Target = GetCakePrince()
 		repeat
@@ -2500,8 +2464,8 @@ local function FarmKataLogic()
 			end
 		end
 		if mob and table.find(MobsCakePrince, mob.Name) and mob:FindFirstChild("Humanoid") and mob:FindFirstChild("HumanoidRootPart") and IsAlive(mob) then
-            LogChange("cake_target", "Farm Cake: Farming " .. mob.Name)
-            SetStatus("cake farm | " .. mob.Name)
+            LogChange("cake_target", "cake: farming " .. string.lower(mob.Name))
+            SetStatus("cake farm | " .. string.lower(mob.Name))
 			TakeQuestCake(mob.Name)
 			startKillThisNPC = tick()
 			repeat
