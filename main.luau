@@ -3,7 +3,7 @@
 
 getgenv().Configs = {
 	Team = "Pirates",
-	FixLag = true,
+	FixLag = false,
 	Godhuman = true,
 	Saber = true,
 	CursedDualKatana = true,
