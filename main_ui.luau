@@ -1298,7 +1298,7 @@ local function GetMonsterName()
 			return name
 		end
 	end
-	return false
+	return ""
 end
 
 local function LoadItem(v, t)
@@ -3594,14 +3594,15 @@ task.spawn(function()
 			end
 		end
 
-		-- Cập nhật level / beli mỗi giây
+		-- Cập nhật level / beli / frag mỗi 15 giây
 		task.spawn(function()
-			while task.wait(1) do
+			while task.wait(15) do
 				pcall(function()
 					InfoPara:SetDesc(string.format(
-						"Level: %s\nBeli: %s",
+						"Level: %s\nBeli: %s\nFragment: %s",
 						tostring(LocalPlayer.Data.Level.Value),
-						tostring(LocalPlayer.Data.Beli.Value)
+						tostring(LocalPlayer.Data.Beli.Value),
+						tostring(LocalPlayer)
 					))
 				end)
 			end

@@ -1292,7 +1292,7 @@ local function GetMonsterName()
 			return name
 		end
 	end
-	return false
+	return ""
 end
 
 local function LoadItem(v, t)
