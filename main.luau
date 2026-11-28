@@ -637,7 +637,8 @@ end
 local function GetElite()
 	for _, v in {"Diablo", "Deandre", "Urban", "Tyrant of the Skies"} do
 		local e = ReplicatedStorage:FindFirstChild(v) or workspace.Enemies:FindFirstChild(v)
-		if e and e:FindFirstChild("Humanoid") then
+		local hum = e and e:FindFirstChildOfClass("Humanoid")
+		if hum and hum.Health > 0 then
 			return e
 		end
 	end
@@ -984,15 +985,17 @@ local function KillMonster(_v)
 	while not (Character and Character:FindFirstChildOfClass("Humanoid")) do
 		task.wait()
 	end
-	if IsAlive(_v) > 0 then
+	if Character.Humanoid.Health > 0 then
 		for _, v2 in {workspace.Enemies, ReplicatedStorage} do
 			for _, v in v2:GetChildren() do
-				if v.Name:find(_v) and v.PrimaryPart and v:FindFirstChildOfClass("Humanoid") then
+				if v.Name:find(_v, 1, true) and v.PrimaryPart and IsAlive(v) then
+					local startTime = tick()
 					repeat
 						task.wait()
-						if not v or not v.PrimaryPart or not v:FindFirstChildOfClass("Humanoid") or v.Humanoid.Health <= 0 then
-							break
-						end
+						-- if not v or not v.PrimaryPart or not v:FindFirstChildOfClass("Humanoid") or v.Humanoid.Health <= 0 then
+						-- 	break
+						-- end
+						if not IsAlive(v) then break end
 						Tween(v.PrimaryPart.Position + Vector3.new(0, 25, 7), 350)
 						if LocalPlayer:DistanceFromCharacter(v.PrimaryPart.CFrame.Position) <= 200 then
 							Tween(v.PrimaryPart.Position + Vector3.new(0, 25, 7), math.huge)
@@ -1001,12 +1004,12 @@ local function KillMonster(_v)
 								Attack()
 							end
 						end
-					until not v
-						or not v.PrimaryPart
-						or not v:FindFirstChildOfClass("Humanoid")
-						or v.Humanoid.Health <= 0
+					until not IsAlive(v)
+						-- or not v.PrimaryPart
+						-- or not v:FindFirstChildOfClass("Humanoid")
+						-- or v.Humanoid.Health <= 0
 						or Character.Humanoid.Health <= 0
-						or not Character:FindFirstChild("Humanoid")
+						or (tick() - startTime) >= 60
 					break
 				end
 			end
@@ -2342,7 +2345,7 @@ local function FarmLevelLogic()
 							end
 
 							-- edit
-							if tick() - lastHpChange >= 8 then
+							if tick() - lastHpChange >= 6 then
 								DeadMobs[v] = true
 								break
 							end
@@ -2418,7 +2421,7 @@ local function FarmBoneLogic()
 					Attack()
 				end
 			end
-		until not mob or not mob.PrimaryPart or not mob:FindFirstChildOfClass("Humanoid") or IsAlive(mob) or (tick() - startKillThisNPC) >= 30
+		until not mob or not mob.PrimaryPart or not mob:FindFirstChildOfClass("Humanoid") or not IsAlive(mob) or (tick() - startKillThisNPC) >= 30
 	else
         LogChange("bone_target", "bone: waiting for spawn")
         SetStatus("bone farm | waiting for spawn")
@@ -2482,7 +2485,7 @@ local function FarmKataLogic()
 				end
 			until not mob
 				or not mob:FindFirstChild("Humanoid")
-				or IsAlive(mob)
+				or not IsAlive(mob)
 				or not mob:FindFirstChild("HumanoidRootPart")
 				or (tick() - startKillThisNPC) >= 30
 		end
@@ -3126,7 +3129,7 @@ AutoDungeon = function()
             LogChange("raid_state", "raid: clearing island")
 			SetStatus("raid | clearing island")
 			for _, v in workspace.Enemies:GetChildren() do
-				if v.PrimaryPart and v:FindFirstChildOfClass("Humanoid") and IsAlive(mob) and LocalPlayer:DistanceFromCharacter(v.PrimaryPart.Position) <= 2000 then
+				if v.PrimaryPart and v:FindFirstChildOfClass("Humanoid") and IsAlive(v) and LocalPlayer:DistanceFromCharacter(v.PrimaryPart.Position) <= 2000 then
 					repeat
 						task.wait()
 						pcall(sethiddenproperty, LocalPlayer, "SimulationRadius", math.huge)
