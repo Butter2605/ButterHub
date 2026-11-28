@@ -2344,7 +2344,7 @@ local function FarmLevelLogic()
 	elseif levelData == 4 or levelData == 1 then
 		if GetMonsterName() then
             LogChange("farm_target", "Level Farm: Quests")
-            SetStatus("farm | targeting quest mob | lv " .. tostring(LocalPlayer.Data.Level.Value))
+            SetStatus("Level Farm | Quest | Lv. " .. tostring(LocalPlayer.Data.Level.Value))
 			for _, v2 in {workspace.Enemies, ReplicatedStorage} do
 				for _, v in v2:GetChildren() do
 					if v.Name == GetMonsterName() and v.PrimaryPart and v:FindFirstChildOfClass("Humanoid") and v:FindFirstChildOfClass("Humanoid").Health > 0 then
@@ -2401,7 +2401,7 @@ local function FarmLevelLogic()
 			end
 		else
             LogChange("farm_target", "farm: waiting for quest mob")
-            SetStatus("farm | waiting for quest mob | lv " .. tostring(LocalPlayer.Data.Level.Value))
+            SetStatus("Level Farm | Waiting for mobs | lv " .. tostring(LocalPlayer.Data.Level.Value))
 			TakeQuest()
 			for _, v in {ReplicatedStorage.FortBuilderReplicatedSpawnPositionsFolder, workspace._WorldOrigin.EnemySpawns} do
 				for _, v2 in v:GetChildren() do
