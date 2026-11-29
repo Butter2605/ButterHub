@@ -1555,9 +1555,11 @@ local function GetSG()
 			end
 			CommF_:InvokeServer("gravestoneEvent", 2)
 			CommF_:InvokeServer("gravestoneEvent", 2, true)
+			return
 		else
 			LogChange("soul_guitar_stage", "soul guitar: waiting for full moon")
 			SetStatus("soul guitar | waiting for full moon")
+			return false
 		end
 	elseif check.Swamp == false then
 		LogChange("soul_guitar_stage", "soul guitar: clearing swamp")

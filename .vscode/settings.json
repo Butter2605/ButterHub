@@ -1,0 +1,11 @@
+{
+    "luau-lsp.studioPlugin.enabled": true,
+    "luau-lsp.sourcemap.enabled": false,
+    "luau-lsp.platform.type": "roblox",
+    "luau-lsp.types.definitionFiles": {
+        "@env": "environment.d.luau"
+    },
+    "[luau]": {
+        "editor.defaultFormatter": "JohnnyMorganz.stylua"
+    }
+}
