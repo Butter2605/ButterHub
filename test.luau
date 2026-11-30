@@ -25,7 +25,7 @@ repeat
 until game:IsLoaded() and game:GetService("Players").LocalPlayer
 print("game loaded")
 
-local TweenService = cloneref(game:GetService("TweenService"))
+local _TweenService = cloneref(game:GetService("TweenService"))
 local ReplicatedStorage = cloneref(game:GetService("ReplicatedStorage"))
 local TeleportService = cloneref(game:GetService("TeleportService"))
 local Players = cloneref(game:GetService("Players"))

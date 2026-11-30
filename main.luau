@@ -25,7 +25,7 @@ repeat
 until game:IsLoaded() and game:GetService("Players").LocalPlayer
 print("game loaded")
 
-local TweenService = cloneref(game:GetService("TweenService"))
+local _TweenService = cloneref(game:GetService("TweenService"))
 local ReplicatedStorage = cloneref(game:GetService("ReplicatedStorage"))
 local TeleportService = cloneref(game:GetService("TeleportService"))
 local Players = cloneref(game:GetService("Players"))
@@ -159,12 +159,30 @@ task.spawn(function()
 	end
 end)
 
+local CharParts = {}
+local function HookCharacterParts(char)
+	table.clear(CharParts)
+	for _, d in char:GetDescendants() do
+		if d:IsA("BasePart") then
+			table.insert(CharParts, d)
+		end
+	end
+	char.DescendantAdded:Connect(function(d)
+		if d:IsA("BasePart") then
+			table.insert(CharParts, d)
+		end
+	end)
+end
+HookCharacterParts(Character)
+LocalPlayer.CharacterAdded:Connect(HookCharacterParts)
+
 RunService.Stepped:Connect(function()
-	if Character ~= nil then
-		for _, child in Character:GetDescendants() do
-			if child:IsA("BasePart") and child.CanCollide == true then
-				child.CanCollide = false
-			end
+	for i = #CharParts, 1, -1 do
+		local p = CharParts[i]
+		if p.Parent == nil then
+			table.remove(CharParts, i)
+		elseif p.CanCollide then
+			p.CanCollide = false
 		end
 	end
 end)
@@ -340,6 +358,53 @@ end
 
 local LastTravel = 0
 
+local MoveHandle, MoveConn = nil, nil
+local RETARGET_RADIUS = 40
+
+local function FinishMove(handle, state)
+	if handle.Done then
+		return
+	end
+	handle.Done = true
+	handle.PlaybackState = state
+	if MoveHandle == handle then
+		MoveHandle = nil
+	end
+	handle._event:Fire(state)
+end
+
+local function StartMoveLoop()
+	if MoveConn then
+		return
+	end
+	MoveConn = RunService.Heartbeat:Connect(function(dt)
+		local h = MoveHandle
+		if not h then
+			return
+		end
+		local char = LocalPlayer.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		if not root or not root.Parent then
+			FinishMove(h, Enum.PlaybackState.Cancelled)
+			return
+		end
+		dt = math.min(dt, 1 / 20)
+		local pos = root.Position
+		local offset = h.Goal - pos
+		local dist = offset.Magnitude
+		local step = h.Speed * dt
+		local rot = root.CFrame - pos
+		root.AssemblyLinearVelocity = Vector3.zero
+		root.AssemblyAngularVelocity = Vector3.zero
+		if dist <= step then
+			root.CFrame = CFrame.new(h.Goal) * rot
+			FinishMove(h, Enum.PlaybackState.Completed)
+		else
+			root.CFrame = CFrame.new(pos + offset.Unit * step) * rot
+		end
+	end)
+end
+
 local function RunTween(v, high)
 	while not Character or not Character.PrimaryPart or not Character:FindFirstChild("Humanoid") do
 		LogChange("tween_wait", "tween: waiting for character")
@@ -355,10 +420,8 @@ local function RunTween(v, high)
 	end
 	Character.Humanoid.Sit = false
 	local targetCFrame = typeof(v) == "Vector3" and CFrame.new(v) or v
-	local pos = targetCFrame.Position + Vector3.new(0, high or 0, 0)
-	local rot = rootPart.CFrame - rootPart.Position
-	local finalCFrame = CFrame.new(pos) * rot
-	local distance = (rootPart.Position - finalCFrame.Position).Magnitude
+	local goal = targetCFrame.Position + Vector3.new(0, high or 0, 0)
+	local distance = (rootPart.Position - goal).Magnitude
 	local speed
 	if distance < 250 then
 		speed = 300
@@ -369,18 +432,40 @@ local function RunTween(v, high)
 	else
 		speed = 180
 	end
-	local travelTime = distance / speed
 	if distance >= 1000 then
 		LogChange("long_tween", "tween: long travel")
 	end
-	tw = TweenService:Create(
-		rootPart,
-		TweenInfo.new(travelTime, Enum.EasingStyle.Linear, Enum.EasingDirection.Out),
-		{ CFrame = finalCFrame }
-	)
-	tw:Play()
-	return tw
+
+	-- đang đuổi mục tiêu di động: chỉ cập nhật đích, không tạo chuyển động mới
+	local cur = MoveHandle
+	if cur and not cur.Done and (cur.Goal - goal).Magnitude <= RETARGET_RADIUS then
+		cur.Goal = goal
+		cur.Speed = speed
+		tw = cur
+		return cur
+	end
+	if cur then
+		FinishMove(cur, Enum.PlaybackState.Cancelled)
+	end
+
+	local ev = Instance.new("BindableEvent")
+	local handle = {
+		Goal = goal,
+		Speed = speed,
+		Done = false,
+		PlaybackState = Enum.PlaybackState.Playing,
+		Completed = ev.Event,
+		_event = ev,
+	}
+	function handle:Cancel()
+		FinishMove(self, Enum.PlaybackState.Cancelled)
+	end
+	MoveHandle = handle
+	tw = handle
+	StartMoveLoop()
+	return handle
 end
+
 --[[
 local function BreakClouds()
 	if workspace.Map:FindFirstChild("Sky") then
@@ -493,7 +578,10 @@ local function Tween(v, speed, high)
 	while not Character or not Character.PrimaryPart or not Character:FindFirstChild("Humanoid") do
 		task.wait()
 	end
-	SmartTween(v)
+	local p = typeof(v) == "CFrame" and v.Position or v
+	if typeof(p) ~= "Vector3" or LocalPlayer:DistanceFromCharacter(p) > 400 then
+		SmartTween(v)
+	end
 	return RunTween(v, high)
 end
 
@@ -710,6 +798,7 @@ end
 
 -- Check alive
 local DeadMobs = setmetatable({}, { __mode = "k" }) -- weak table, tự dọn
+local SkipMobs = setmetatable({}, { __mode = "k" }) -- mob bị bỏ qua tạm thời: [mob] = thời điểm hết hạn
 local function IsAlive(mob)
 	if not mob or not mob.Parent then
 		return false
@@ -1055,22 +1144,16 @@ task.spawn(function()
 	end
 end)
 
-local BringMob = function(v, s)
-	if not Character or not Character.PrimaryPart then
-		return
+local function BringSG(v)
+	while not (Character and Character.PrimaryPart) do
+		task.wait()
 	end
+
 	local targets = {}
 	for _, x in workspace.Enemies:GetChildren() do
-		local h = x:FindFirstChildOfClass("Humanoid")
-		if
-			x.PrimaryPart
-			and h
-			and IsAlive(x)
-			and (not v or x.Name == v)
-			and LocalPlayer:DistanceFromCharacter(x.PrimaryPart.Position) <= 180
-		then
+		if x:FindFirstChild("HumanoidRootPart") and IsAlive(x) and (not v or x.Name == v) and (LocalPlayer.Position - x.HumanoidRootPart.Position).Magnitude <= math.huge then
 			targets[#targets + 1] = x
-			if #targets == 3 then
+			if #targets == 6 then
 				break
 			end
 		end
@@ -1078,10 +1161,78 @@ local BringMob = function(v, s)
 	if #targets == 0 then
 		return
 	end
-	local t = targets[1].PrimaryPart.CFrame
+	local t = targets[1].HumanoidRootPart.CFrame
 	for _, x in targets do
-		if isnetworkowner(x.PrimaryPart) then
-			x.PrimaryPart.CFrame = t
+		sethiddenproperty(x.HumanoidRootPart, "NetworkOwnershipRule", Enum.NetworkOwnership.Manual)
+		x.HumanoidRootPart.CFrame = t
+	end
+end
+
+-- local BRING_MAX = 8 -- số mob tối đa gom lại mỗi lần
+-- local BRING_RANGE = 180 -- chỉ gom mob trong bán kính này quanh người chơi
+
+-- v     : tên mob cần gom (nil = gom mọi loại)
+-- focus : mob đang đánh (Model) hoặc CFrame/Vector3 điểm tập trung.
+--         Mob sẽ được gom về ĐÚNG chỗ người chơi đang đứng đánh,
+--         nếu không truyền thì dùng mob gần người chơi nhất.
+local BringMob = function(v, focus)
+	if not Character or not Character.PrimaryPart then
+		return
+	end
+
+	local targets = {}
+	for _, x in workspace.Enemies:GetChildren() do
+		local root = x.PrimaryPart
+		if
+			root
+			and x:FindFirstChildOfClass("Humanoid")
+			and IsAlive(x)
+			and (not v or x.Name == v)
+			and LocalPlayer:DistanceFromCharacter(root.Position) <= 350
+		then
+			targets[#targets + 1] = x
+		end
+	end
+	if #targets == 0 then
+		return
+	end
+
+	-- ưu tiên mob gần người chơi nhất
+	table.sort(targets, function(a, b)
+		return LocalPlayer:DistanceFromCharacter(a.PrimaryPart.Position)
+			< LocalPlayer:DistanceFromCharacter(b.PrimaryPart.Position)
+	end)
+
+	-- điểm tập trung
+	local anchor
+	if typeof(focus) == "Instance" then
+		local part
+		if focus.IsA("Model") then
+			part = focus.PrimaryPart or focus:FindFirstChild("HumanoidRootPart")
+		elseif focus.IsA("BasePart") then
+			part = focus
+		end
+		anchor = part and part.CFrame
+	elseif typeof(focus) == "CFrame" then
+		anchor = focus
+	elseif typeof(focus) == "Vector3" then
+		anchor = CFrame.new(focus)
+	end
+	anchor = anchor or targets[1].PrimaryPart.CFrame
+
+	local moved = 0
+	for _, x in targets do
+		if x ~= focus then
+			local root = x.PrimaryPart
+			-- giành quyền điều khiển trước, rồi mới dịch chuyển
+			pcall(sethiddenproperty, root, "NetworkOwnershipRule", Enum.NetworkOwnership.Manual)
+			root.CanCollide = false
+			root.AssemblyLinearVelocity = Vector3.zero
+			root.CFrame = anchor
+			moved += 1
+			if moved >= 6 then
+				break
+			end
 		end
 	end
 end
@@ -1511,35 +1662,9 @@ local function GetMaterial(name)
 	return 0
 end
 
-local function BringSG(v)
-	while not (Character and Character.PrimaryPart) do
-		task.wait()
-	end
-	local targets = {}
-	for _, x in workspace.Enemies:GetChildren() do
-		if
-			x:FindFirstChild("HumanoidRootPart")
-			and x:FindFirstChild("Humanoid")
-			and x.Humanoid.Health > 0
-			and (not v or x.Name == v)
-			and (Character.PrimaryPart.Position - x.HumanoidRootPart.Position).Magnitude <= math.huge
-		then
-			targets[#targets + 1] = x
-			if #targets == 6 then
-				break
-			end
-		end
-	end
-	if #targets == 0 then
-		return
-	end
-	local t = targets[1].HumanoidRootPart.CFrame
-	for _, x in targets do
-		sethiddenproperty(x.HumanoidRootPart, "NetworkOwnershipRule", Enum.NetworkOwnership.Manual)
-		x.HumanoidRootPart.CFrame = t
-	end
-end
-
+-- Trả về true nếu GetSG đang thực sự làm gì đó (chiếm vòng lặp chính).
+-- Trả về false nếu chỉ đang chờ (chưa trăng tròn, thiếu nguyên liệu, chưa đủ zombie,
+-- hoặc đã xong) -> vòng lặp chính sẽ chuyển sang farm level thay vì đứng chờ.
 local function GetSG()
 	LogChange("soul_guitar", "soul guitar: checking puzzle")
 	local check = CommF_:InvokeServer("GuitarPuzzleProgress", "Check")
@@ -1555,11 +1680,10 @@ local function GetSG()
 			end
 			CommF_:InvokeServer("gravestoneEvent", 2)
 			CommF_:InvokeServer("gravestoneEvent", 2, true)
-			return
+			return true
 		else
 			LogChange("soul_guitar_stage", "soul guitar: waiting for full moon")
-			SetStatus("soul guitar | waiting for full moon")
-			return false
+			return false -- chưa có trăng tròn: không chặn farm level
 		end
 	elseif check.Swamp == false then
 		LogChange("soul_guitar_stage", "soul guitar: clearing swamp")
@@ -1616,23 +1740,29 @@ local function GetSG()
 						return b
 					end)()
 					== 0
+			return true
 		end
+		return false
 	elseif check.Gravestones == false then
 		LogChange("soul_guitar_stage", "soul guitar: solving gravestones")
 		SetStatus("soul guitar | solving gravestones")
 		CommF_:InvokeServer("GuitarPuzzleProgress", "Gravestones")
+		return true
 	elseif check.Ghost == false then
 		LogChange("soul_guitar_stage", "soul guitar: completing ghost challenge")
 		SetStatus("soul guitar | completing ghost challenge")
 		CommF_:InvokeServer("GuitarPuzzleProgress", "Ghost")
+		return true
 	elseif check.Trophies == false then
 		LogChange("soul_guitar_stage", "soul guitar: completing trophy challenge")
 		SetStatus("soul guitar | completing trophy challenge")
 		CommF_:InvokeServer("GuitarPuzzleProgress", "Trophies")
+		return true
 	elseif check.Pipes == false then
 		LogChange("soul_guitar_stage", "soul guitar: solving pipes")
 		SetStatus("soul guitar | solving pipes")
 		CommF_:InvokeServer("GuitarPuzzleProgress", "Pipes")
+		return true
 	elseif check.CraftedOnce == false then
 		if
 			LocalPlayer.Data.Fragments.Value >= 5000
@@ -1642,6 +1772,7 @@ local function GetSG()
 			LogChange("soul_guitar_stage", "soul guitar: crafting")
 			SetStatus("soul guitar | crafting")
 			CommF_:InvokeServer("soulGuitarBuy")
+			return true
 		else
 			LogChange("soul_guitar_stage", "soul guitar: collecting materials")
 			SetStatus("soul guitar | collecting materials")
@@ -1655,8 +1786,10 @@ local function GetSG()
 					.. tostring(GetMaterial("Ectoplasm"))
 					.. "/250"
 			)
+			return false -- thiếu nguyên liệu: cứ farm level/bone bình thường
 		end
 	end
+	return false -- đã xong hoặc không có gì để làm
 end
 
 local CheckMonster
@@ -1994,7 +2127,7 @@ local function FarmMaterial(material)
 			if LocalPlayer:DistanceFromCharacter(mob.PrimaryPart.CFrame.Position) <= 200 then
 				Tween(mob.PrimaryPart.CFrame * CFrame.new(0, 20, 10), math.huge)
 				if LocalPlayer:DistanceFromCharacter(mob.PrimaryPart.CFrame.Position) <= 45 then
-					BringMob(mob.Name)
+					BringMob(mob.Name, mob)
 					Attack()
 				end
 			end
@@ -2154,7 +2287,7 @@ local function DoRaceV2()
 								if LocalPlayer:DistanceFromCharacter(v.PrimaryPart.Position) <= 200 then
 									Tween(v.PrimaryPart.CFrame * CFrame.new(0, 15, 10), math.huge)
 									EquipWeapon()
-									BringMob(v.Name)
+									BringMob(v.Name, v)
 									Attack()
 								end
 							until LocalPlayer.Backpack:FindFirstChild("Flower 3")
@@ -2469,7 +2602,7 @@ local function DoBartiloQuest()
 							if LocalPlayer:DistanceFromCharacter(v.PrimaryPart.Position) <= 200 then
 								Tween(v.PrimaryPart.Position + Vector3.new(0, 20, 10), math.huge)
 								EquipWeapon()
-								BringMob(v.Name)
+								BringMob(v.Name, v)
 								Attack()
 							end
 						until not v or not v.PrimaryPart or v.Humanoid.Health <= 0
@@ -2594,7 +2727,7 @@ local function FarmLevelLogic()
 								end
 								Tween(hrp.Position + Vector3.new(0, 20, 5), math.huge)
 								if LocalPlayer:DistanceFromCharacter(hrp.Position) <= 40 then
-									BringMob(v2.Name)
+									BringMob(v2.Name, v2)
 									EquipWeapon()
 									Attack()
 								end
@@ -2643,7 +2776,7 @@ local function FarmLevelLogic()
 								end
 								Tween(hrp.Position + Vector3.new(0, 25, 5), math.huge)
 								if LocalPlayer:DistanceFromCharacter(hrp.Position) <= 40 then
-									BringMob(v2.Name)
+									BringMob(v2.Name, v2)
 									EquipWeapon()
 									Attack()
 								end
@@ -2676,15 +2809,23 @@ local function FarmLevelLogic()
 		if GetMonsterName() ~= "" then
 			LogChange("farm_target", "farm: targeting quest mob")
 			SetStatus("farm | targeting quest mob | lv " .. tostring(LocalPlayer.Data.Level.Value))
+			local targeted = false
 			for _, v2 in { workspace.Enemies, ReplicatedStorage } do
 				for _, v in v2:GetChildren() do
-					if v.Name == GetMonsterName() and v.PrimaryPart and IsAlive(v) then
+					if
+						v.Name == GetMonsterName()
+						and v.PrimaryPart
+						and IsAlive(v)
+						and (SkipMobs[v] or 0) <= tick()
+					then
+						targeted = true
 						startKillThisNPC = tick()
 						-- edit
 						local lastHp, lastHpChange = math.huge, tick()
 						repeat
 							task.wait()
 							TakeQuest()
+							local attacked = false
 							-- edit
 							local hum = v:FindFirstChildOfClass("Humanoid")
 							if hum then
@@ -2700,14 +2841,21 @@ local function FarmLevelLogic()
 								end
 								Tween(v:GetPivot().Position + Vector3.new(0, 20, 5), math.huge)
 								if LocalPlayer:DistanceFromCharacter(v:GetPivot().Position) <= 40 then
-									BringMob(v.Name)
+									BringMob(v.Name, v)
 									EquipWeapon()
 									Attack()
+									attacked = true
 								end
 							end
 
+							-- chỉ tính thời gian "không mất máu" khi đã tới nơi và đang đánh,
+							-- không tính thời gian bay tới mob (bay xa có thể mất > 4s)
+							if not attacked then
+								lastHpChange = tick()
+							end
 							if tick() - lastHpChange >= 4 then
-								DeadMobs[v] = true
+								-- bỏ qua tạm 10s thay vì loại vĩnh viễn, để không bị treo khi hết mob
+								SkipMobs[v] = tick() + 10
 								break
 							end
 						until not IsAlive(v)
@@ -2721,6 +2869,9 @@ local function FarmLevelLogic()
 						end
 					end
 				end
+			end
+			if not targeted then
+				task.wait(0.1) -- không có mob hợp lệ: nhường frame, tránh vòng lặp trống
 			end
 		else
 			LogChange("farm_target", "farm: waiting for quest mob")
@@ -2777,7 +2928,7 @@ local function FarmBoneLogic()
 			if LocalPlayer:DistanceFromCharacter(mob.PrimaryPart.Position) <= 210 then
 				Tween(mob.PrimaryPart.CFrame * CFrame.new(0, 15, 5), math.huge)
 				if LocalPlayer:DistanceFromCharacter(mob.PrimaryPart.Position) <= 30 then
-					BringMob(mob.Name)
+					BringMob(mob.Name, mob)
 					EquipWeapon()
 					Attack()
 				end
@@ -2839,7 +2990,7 @@ local function FarmKataLogic()
 				if LocalPlayer:DistanceFromCharacter(mob.HumanoidRootPart.Position) <= 200 then
 					Tween(mob.HumanoidRootPart.CFrame * CFrame.new(0, 15, 0), math.huge)
 					if LocalPlayer:DistanceFromCharacter(mob.HumanoidRootPart.Position) <= 40 then
-						BringMob(mob.Name)
+						BringMob(mob.Name, mob)
 						EquipWeapon()
 						Attack()
 					end
@@ -2906,7 +3057,7 @@ local function GetCDKLogic()
 									task.wait()
 									Tween(v2.HumanoidRootPart.Position + Vector3.new(0, 25, 10), 350)
 									if LocalPlayer:DistanceFromCharacter(v2.HumanoidRootPart.Position) <= 40 then
-										BringMob(v2.Name)
+										BringMob(v2.Name, v2)
 										EquipWeapon()
 										Attack()
 									end
@@ -2956,7 +3107,7 @@ local function GetCDKLogic()
 							if LocalPlayer:DistanceFromCharacter(v.HumanoidRootPart.Position) <= 210 then
 								Tween(v.HumanoidRootPart.CFrame * CFrame.new(0, 25, 10), math.huge)
 								if LocalPlayer:DistanceFromCharacter(v.HumanoidRootPart.Position) <= 40 then
-									BringMob(v.Name)
+									BringMob(v.Name, v)
 									EquipWeapon()
 									Attack()
 								end
@@ -3000,7 +3151,7 @@ local function GetCDKLogic()
 						if LocalPlayer:DistanceFromCharacter(mob.HumanoidRootPart.Position) <= 210 then
 							Tween(mob.HumanoidRootPart.CFrame * CFrame.new(0, 15, 5), math.huge)
 							if LocalPlayer:DistanceFromCharacter(mob.HumanoidRootPart.Position) <= 30 then
-								BringMob(mob.Name)
+								BringMob(mob.Name, mob)
 								EquipWeapon()
 								Attack()
 							end
@@ -3977,9 +4128,8 @@ task.spawn(function()
 				end
 				return
 			end)
-		elseif Configs.SkullGuitar and LocalPlayer.Data.Level.Value >= 2300 then
+		elseif Configs.SkullGuitar and World.Sea3() and LocalPlayer.Data.Level.Value >= 2300 and GetSG() then
 			LogChange("main_mode", "mode: skull guitar")
-			GetSG()
 		elseif World.Sea3() and GetCastleRaid() and false then
 			SetStatus("farm castle raid")
 			if LocalPlayer:DistanceFromCharacter(Vector3.new(-5000, 350, -3035)) > 700 then
@@ -4059,7 +4209,11 @@ task.spawn(function()
 			if LocalPlayer.Data.Level.Value == MaxLevel then
 				pcall(FarmKataLogic)
 			else
-				pcall(FarmLevelLogic)
+				local ok, err = pcall(FarmLevelLogic)
+				if not ok then
+					LogChange("farm_error", "farm level error: " .. tostring(err))
+					task.wait(0.25)
+				end
 			end
 		end
 	end
