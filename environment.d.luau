@@ -255,7 +255,7 @@ declare function mousescroll(pixels: number): ()
 --#endregion
 
 --#region Instances
-declare function cloneref<T>(object: T & Instance): T
+declare function cloneref<T>(object: T): T
 declare function compareinstances(object1: Instance, object2: Instance): boolean
 declare function fireclickdetector(object: ClickDetector, distance: number?, event: ("MouseClick" | "MouseHoverEnter" | "MouseHoverLeave" | "RightMouseClick")?): ()
 declare function fireproximityprompt(object: ProximityPrompt): ()
