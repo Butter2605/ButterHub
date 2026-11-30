@@ -1742,7 +1742,12 @@ local function GetSG()
 					== 0
 			return true
 		end
-		return false
+		-- Chưa đủ 6 zombie: bay tới đầm lầy để zombie load ra
+		local SWAMP_POS = CFrame.new(-10160, 138, 5950) -- tọa độ tham khảo, bạn tự kiểm tra lại
+		if LocalPlayer:DistanceFromCharacter(SWAMP_POS.Position) > 150 then
+			Tween(SWAMP_POS, 350).Completed:Wait()
+		end
+		return true
 	elseif check.Gravestones == false then
 		LogChange("soul_guitar_stage", "soul guitar: solving gravestones")
 		SetStatus("soul guitar | solving gravestones")
