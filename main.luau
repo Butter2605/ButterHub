@@ -1151,7 +1151,7 @@ local function BringSG(v)
 
 	local targets = {}
 	for _, x in workspace.Enemies:GetChildren() do
-		if x:FindFirstChild("HumanoidRootPart") and IsAlive(x) and (not v or x.Name == v) and (LocalPlayer.Position - x.HumanoidRootPart.Position).Magnitude <= math.huge then
+		if x:FindFirstChild("HumanoidRootPart") and IsAlive(x) and (not v or x.Name == v) and (p.Position - x.HumanoidRootPart.Position).Magnitude <= math.huge then
 			targets[#targets + 1] = x
 			if #targets == 6 then
 				break
