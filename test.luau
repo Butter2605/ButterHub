@@ -899,6 +899,8 @@ local BringMob = function(v, s)
 	for _, x in targets do
 		if isnetworkowner(x.PrimaryPart) then
 			x.PrimaryPart.CFrame = t
+			x.PrimaryPart.CanCollide = false
+			x.Humanoid:ChangeState(14)
 		end
 	end
 end
