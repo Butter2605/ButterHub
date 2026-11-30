@@ -2348,7 +2348,7 @@ local function FarmLevelLogic()
 							or not v:FindFirstChildOfClass("Humanoid")
 							or v:FindFirstChildOfClass("Humanoid").Health <= 0
 							or v.Name ~= GetMonsterName()
-							or (tick() - startKillThisNPC) >= 90
+							or (tick() - startKillThisNPC) >= 10
 						pcall(function()
 							v:Destroy()
 						end)
@@ -2412,7 +2412,7 @@ local function FarmBoneLogic()
 					Attack()
 				end
 			end
-		until not mob or not mob.PrimaryPart or not mob:FindFirstChildOfClass("Humanoid") or mob.Humanoid.Health <= 0 or (tick() - startKillThisNPC) >= 90
+		until not mob or not mob.PrimaryPart or not mob:FindFirstChildOfClass("Humanoid") or mob.Humanoid.Health <= 0 or (tick() - startKillThisNPC) >= 10
 	else
         LogChange("bone_target", "bone: waiting for spawn")
         SetStatus("bone farm | waiting for spawn")
@@ -2478,7 +2478,7 @@ local function FarmKataLogic()
 				or not mob:FindFirstChild("Humanoid")
 				or mob.Humanoid.Health <= 0
 				or not mob:FindFirstChild("HumanoidRootPart")
-				or (tick() - startKillThisNPC) >= 90
+				or (tick() - startKillThisNPC) >= 10
 		end
 	end
 end
