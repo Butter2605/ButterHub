@@ -2877,6 +2877,8 @@ local GetMeleeLogics = {
 	end,
 	DragonTalon = function()
 		Travel.Sea3()
+		CommF_:InvokeServer("BuyDragonTalon", true)
+		CommF_:InvokeServer("BuyDragonTalon")
 		repeat
 			task.wait()
 			FarmBoneLogic()
@@ -3351,8 +3353,7 @@ task.spawn(function()
 		if MeleeKaitunLogic() then
 			continue
 		end
-		if Configs.CursedDualKatana and CheckSwordLevel() == 2
-			and LocalPlayer.Data.Level.Value >= 2200
+		if Configs.CursedDualKatana and CheckSwordLevel() == 2 and LocalPlayer.Data.Level.Value >= 2200
 		then
             LogChange("main_mode", "mode: cursed dual katana")
 			GetCDKLogic()
