@@ -1743,7 +1743,7 @@ local function GetSG()
 			return true
 		end
 		-- Chưa đủ 6 zombie: bay tới đầm lầy để zombie load ra
-		local SWAMP_POS = CFrame.new(-10160, 138, 5950) -- tọa độ tham khảo, bạn tự kiểm tra lại
+		local SWAMP_POS = CFrame.new(-9530.6103515625, -132.86099243164062, 5763.134765625) -- tọa độ tham khảo, bạn tự kiểm tra lại
 		if LocalPlayer:DistanceFromCharacter(SWAMP_POS.Position) > 150 then
 			Tween(SWAMP_POS, 350).Completed:Wait()
 		end
