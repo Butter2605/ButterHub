@@ -1792,6 +1792,31 @@ local function GetSG()
 	return false -- đã xong hoặc không có gì để làm
 end
 
+local SG_NextCheck = 0
+local SG_Busy = false
+
+local function GetSGThrottled()
+	-- Đang làm dở một giai đoạn thì chạy liên tục để không bị ngắt giữa chừng
+	if SG_Busy then
+		SG_Busy = GetSG()
+		if not SG_Busy then
+			SG_NextCheck = os.clock() + 5
+		end
+		return SG_Busy
+	end
+
+	-- Đang chờ / thiếu nguyên liệu: chỉ kiểm tra lại mỗi 5 giây, còn lại để farm level
+	if os.clock() < SG_NextCheck then
+		return false
+	end
+
+	SG_Busy = GetSG()
+	if not SG_Busy then
+		SG_NextCheck = os.clock() + 5
+	end
+	return SG_Busy
+end
+
 local CheckMonster
 
 local function UnlockSecondSea()
@@ -4128,7 +4153,7 @@ task.spawn(function()
 				end
 				return
 			end)
-		elseif Configs.SkullGuitar and World.Sea3() and LocalPlayer.Data.Level.Value >= 2300 and GetSG() then
+		elseif Configs.SkullGuitar and World.Sea3() and LocalPlayer.Data.Level.Value >= 2300 and GetSGThrottled() then
 			LogChange("main_mode", "mode: skull guitar")
 		elseif World.Sea3() and GetCastleRaid() and false then
 			SetStatus("farm castle raid")
