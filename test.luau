@@ -2877,6 +2877,7 @@ local GetMeleeLogics = {
 	end,
 	DragonTalon = function()
 		Travel.Sea3()
+		TweenToMeleeBuyer("DragonTalon")
 		CommF_:InvokeServer("BuyDragonTalon", true)
 		CommF_:InvokeServer("BuyDragonTalon")
 		repeat
