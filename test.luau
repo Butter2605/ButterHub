@@ -1,16 +1,17 @@
 getgenv().Configs = {
 	Team = "Pirates",
+	FixLag = false,
+	FPS = 60,
+	WhiteScreen = false,
 	Godhuman = true,
 	Saber = true,
 	CursedDualKatana = true,
 	SkullGuitar = true,
-	RaceV3 = true,
+	RaceV3 = true
 }
 
 local Configs = getgenv().Configs
 
--- cpu reducer
-assert(loadstring(game:HttpGet("https://raw.githubusercontent.com/Exunys/Roblox-Unfocused-Window-Optimization/main/Main.lua")))()
 local LogCache = {}
 local function LogChange(key, message)
 	if LogCache[key] ~= message then
@@ -20,12 +21,10 @@ local function LogChange(key, message)
 end
 
 print("waiting for game...")
-repeat
-	task.wait()
-until game:IsLoaded() and game:GetService("Players").LocalPlayer
+repeat task.wait() until game:IsLoaded() and game:GetService("Players").LocalPlayer
 print("game loaded")
 
-local _TweenService = cloneref(game:GetService("TweenService"))
+local TweenService = cloneref(game:GetService("TweenService"))
 local ReplicatedStorage = cloneref(game:GetService("ReplicatedStorage"))
 local TeleportService = cloneref(game:GetService("TeleportService"))
 local Players = cloneref(game:GetService("Players"))
@@ -37,8 +36,8 @@ local HttpService = game:GetService("HttpService")
 local CoreGui = cloneref(game:GetService("CoreGui"))
 local VirtualInputManager = game:GetService("VirtualInputManager")
 local CommF_ = ReplicatedStorage.Remotes.CommF_
-local _CommE = ReplicatedStorage.Remotes.CommE
-local MaxLevel = 2800
+local CommE = ReplicatedStorage.Remotes.CommE
+local MaxLevel = 2805
 CoreGui.RobloxPromptGui.promptOverlay.ChildAdded:Connect(function(v)
 	if v.Name == "ErrorPrompt" and v:FindFirstChild("MessageArea") and v.MessageArea:FindFirstChild("ErrorFrame") then
 		ReplicatedStorage.__ServerBrowser:InvokeServer("teleport", game.JobId)
@@ -55,8 +54,12 @@ TeleportService.TeleportInitFailed:Connect(function(player, result, err)
 		ReplicatedStorage.__ServerBrowser:InvokeServer("teleport", game.JobId)
 	end
 end)
---[[
-if Config.FixLag then
+
+if Configs.WhiteScreen then
+	RunService:Set3dRenderingEnabled(false)
+	print("white screen applied")
+end
+if Configs.FixLag then
 	pcall(function()
 		for _,v in pairs(Lighting:GetChildren()) do
 			if v:IsA("PostEffect") then
@@ -94,32 +97,28 @@ if Config.FixLag then
 	end)
 	print("lag fix applied")
 end
-]]
---
+
+if Configs.FPS then
+	setfpscap(Configs.FPS)
+	print("fps cap set to " .. Configs.FPS)
+end
 
 print("waiting for team...")
 
 if not LocalPlayer.Team then
-	repeat
-		task.wait()
+	repeat task.wait()
 		CommF_:InvokeServer("SetTeam", Configs.Team)
 	until LocalPlayer.Team
 end
 print("waiting for character...")
-repeat
-	task.wait(0.1)
-until LocalPlayer.Character
-	and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
-	and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+repeat task.wait(0.1) until LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid") and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
 print("character ready")
 
 print("team selected")
 
 task.wait(2.5)
 
-pcall(function()
-	require(ReplicatedStorage.Util.CameraShaker):Stop()
-end)
+pcall(function() require(ReplicatedStorage.Util.CameraShaker):Stop() end)
 
 print("camera shaker disabled")
 
@@ -138,7 +137,7 @@ pcall(function()
 		end
 	end)
 	workspace.ChildAdded:Connect(function(df)
-		if df:IsA("Tool") then
+		if df:IsA('Tool') then
 			df:Destroy()
 		end
 	end)
@@ -159,41 +158,23 @@ task.spawn(function()
 	end
 end)
 
-local CharParts = {}
-local function HookCharacterParts(char)
-	table.clear(CharParts)
-	for _, d in char:GetDescendants() do
-		if d:IsA("BasePart") then
-			table.insert(CharParts, d)
-		end
-	end
-	char.DescendantAdded:Connect(function(d)
-		if d:IsA("BasePart") then
-			table.insert(CharParts, d)
-		end
-	end)
-end
-HookCharacterParts(Character)
-LocalPlayer.CharacterAdded:Connect(HookCharacterParts)
-
 RunService.Stepped:Connect(function()
-	for i = #CharParts, 1, -1 do
-		local p = CharParts[i]
-		if p.Parent == nil then
-			table.remove(CharParts, i)
-		elseif p.CanCollide then
-			p.CanCollide = false
+	if Character ~= nil then
+		for _, child in Character:GetDescendants() do
+			if child:IsA("BasePart") and child.CanCollide == true then
+				child.CanCollide = false
+			end
 		end
 	end
 end)
 
 local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "KaitunUIButter"
+ScreenGui.Name = "KaitunUIKrita"
 ScreenGui.ResetOnSpawn = false
 ScreenGui.IgnoreGuiInset = true
 ScreenGui.Parent = LocalPlayer.PlayerGui
 local frame = Instance.new("Frame", ScreenGui)
-frame.Size = UDim2.new(0, 400, 0, 130)
+frame.Size = UDim2.new(0, 560, 0, 130)
 frame.Position = UDim2.new(0.5, -280, 0, 60)
 frame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 frame.BackgroundTransparency = 0.05
@@ -201,9 +182,9 @@ local corner = Instance.new("UICorner", frame)
 corner.CornerRadius = UDim.new(0, 12)
 local gradient = Instance.new("UIGradient", frame)
 gradient.Color = ColorSequence.new({
-	ColorSequenceKeypoint.new(0, Color3.fromRGB(172, 224, 112)),
-	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(80, 199, 164)),
-	ColorSequenceKeypoint.new(1, Color3.fromRGB(72, 133, 245)),
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(172, 224, 112)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(80, 199, 164)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(72, 133, 245))
 })
 gradient.Rotation = 0
 local edge = Instance.new("UIStroke", frame)
@@ -219,69 +200,48 @@ local title = Instance.new("TextLabel", frame)
 title.Size = UDim2.new(1, -20, 0, 35)
 title.BackgroundTransparency = 1
 title.Text = "Butter2605 | initializing"
-title.Font = Enum.Font.RobotoMono
-title.TextSize = 20
+title.Font = Enum.Font.SourceSansBold
+title.TextSize = 24
 title.TextColor3 = Color3.fromRGB(255, 255, 255)
 title.LayoutOrder = 1
 local timeLabel = Instance.new("TextLabel", frame)
 timeLabel.Size = UDim2.new(1, -20, 0, 30)
 timeLabel.BackgroundTransparency = 1
 timeLabel.Text = "00:00:00"
-timeLabel.Font = Enum.Font.Roboto
+timeLabel.Font = Enum.Font.SourceSans
 timeLabel.TextSize = 18
 timeLabel.TextColor3 = Color3.fromRGB(226, 246, 255)
 timeLabel.LayoutOrder = 3
 function SetStatus(text)
-	local status = string.lower(tostring(text))
-	if title.Text ~= status then
-		print("ui: " .. status)
-	end
-	title.Text = status
+    local status = string.lower(tostring(text))
+    if title.Text ~= status then
+        print("ui: " .. status)
+    end
+    title.Text = status
 end
 task.spawn(function()
-	while task.wait(1) do
-		local t = os.date("*t")
-		timeLabel.Text = string.format(
-			"%02d:%02d:%02d  |  %s, %s %d, %d",
-			t.hour,
-			t.min,
-			t.sec,
-			os.date("%A"),
-			os.date("%B"),
-			t.day,
-			t.year
-		)
-	end
+    while task.wait(1) do
+        local t = os.date("*t")
+        timeLabel.Text = string.format("%02d:%02d:%02d  |  %s, %s %d, %d", t.hour, t.min, t.sec, os.date("%A"), os.date("%B"), t.day, t.year)
+    end
 end)
 print("ui initialized")
 
 pcall(function()
-	assert(getrawmetatable)
-	local grm = getrawmetatable(game)
-	setreadonly(grm, false)
-	local old = grm.__namecall
-	grm.__namecall = newcclosure(function(self, ...)
-		local args = { ... }
-		local name = tostring(args[1])
-		for _, remote in ipairs({
-			"TeleportDetect",
-			"CHECKER_1",
-			"CHECKER",
-			"GUI_CHECK",
-			"OneMoreTime",
-			"checkingSPEED",
-			"BANREMOTE",
-			"PERMAIDBAN",
-			"KICKREMOTE",
-			"BR_KICKPC",
-			"BR_KICKMOBILE",
-		}) do
-			if name == remote then
-				return
-			end
-		end
-		return old(self, ...)
-	end)
+    assert(getrawmetatable)
+    local grm = getrawmetatable(game)
+    setreadonly(grm, false)
+    local old = grm.__namecall
+    grm.__namecall = newcclosure(function(self, ...)
+        local args = {...}
+        local name = tostring(args[1])
+        for _, remote in ipairs({"TeleportDetect", "CHECKER_1", "CHECKER", "GUI_CHECK", "OneMoreTime", "checkingSPEED", "BANREMOTE", "PERMAIDBAN", "KICKREMOTE", "BR_KICKPC", "BR_KICKMOBILE"}) do
+            if name == remote then
+                return
+            end
+        end
+        return old(self, ...)
+    end)
 end)
 
 print("anti anticheat initialized")
@@ -312,9 +272,9 @@ local function HasItem(name)
 	return Character:FindFirstChild(name) or LocalPlayer.Backpack:FindFirstChild(name)
 end
 
-local KEYS = require(ReplicatedStorage.ItemReplicationService.KEYS)
-local IRS = require(ReplicatedStorage.ItemReplicationService)
-local MATCH = require(ReplicatedStorage.ItemConfig.Storage).match
+KEYS = require(ReplicatedStorage.ItemReplicationService.KEYS)
+IRS = require(ReplicatedStorage.ItemReplicationService)
+MATCH = require(ReplicatedStorage.ItemConfig.Storage).match
 
 local function CheckItem(Name)
 	local data = IRS:GetItems(KEYS.QUANTITY)
@@ -331,7 +291,7 @@ end
 local tw, conn
 local function StopTween()
 	if tw then
-		LogChange("tween_stop", "tween: stopped")
+        LogChange("tween_stop", "tween: stopped")
 		tw:Cancel()
 		tw = nil
 	end
@@ -358,116 +318,44 @@ end
 
 local LastTravel = 0
 
-local MoveHandle, MoveConn = nil, nil
-local RETARGET_RADIUS = 40
-
-local function FinishMove(handle, state)
-	if handle.Done then
-		return
-	end
-	handle.Done = true
-	handle.PlaybackState = state
-	if MoveHandle == handle then
-		MoveHandle = nil
-	end
-	handle._event:Fire(state)
-end
-
-local function StartMoveLoop()
-	if MoveConn then
-		return
-	end
-	MoveConn = RunService.Heartbeat:Connect(function(dt)
-		local h = MoveHandle
-		if not h then
-			return
-		end
-		local char = LocalPlayer.Character
-		local root = char and char:FindFirstChild("HumanoidRootPart")
-		if not root or not root.Parent then
-			FinishMove(h, Enum.PlaybackState.Cancelled)
-			return
-		end
-		dt = math.min(dt, 1 / 20)
-		local pos = root.Position
-		local offset = h.Goal - pos
-		local dist = offset.Magnitude
-		local step = h.Speed * dt
-		local rot = root.CFrame - pos
-		root.AssemblyLinearVelocity = Vector3.zero
-		root.AssemblyAngularVelocity = Vector3.zero
-		if dist <= step then
-			root.CFrame = CFrame.new(h.Goal) * rot
-			FinishMove(h, Enum.PlaybackState.Completed)
-		else
-			root.CFrame = CFrame.new(pos + offset.Unit * step) * rot
-		end
-	end)
-end
-
 local function RunTween(v, high)
-	while not Character or not Character.PrimaryPart or not Character:FindFirstChild("Humanoid") do
-		LogChange("tween_wait", "tween: waiting for character")
-		task.wait()
-	end
-	local rootPart = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-	if not rootPart then
-		LogChange("tween_root", "tween: root missing")
-		return
-	end
-	if typeof(v) == "CFrame" then
-		v = v.Position
-	end
-	Character.Humanoid.Sit = false
-	local targetCFrame = typeof(v) == "Vector3" and CFrame.new(v) or v
-	local goal = targetCFrame.Position + Vector3.new(0, high or 0, 0)
-	local distance = (rootPart.Position - goal).Magnitude
-	local speed
-	if distance < 250 then
-		speed = 300
-	elseif distance < 500 then
-		speed = 250
-	elseif distance < 1000 then
-		speed = 200
-	else
-		speed = 180
-	end
-	if distance >= 1000 then
-		LogChange("long_tween", "tween: long travel")
-	end
-
-	-- đang đuổi mục tiêu di động: chỉ cập nhật đích, không tạo chuyển động mới
-	local cur = MoveHandle
-	if cur and not cur.Done and (cur.Goal - goal).Magnitude <= RETARGET_RADIUS then
-		cur.Goal = goal
-		cur.Speed = speed
-		tw = cur
-		return cur
-	end
-	if cur then
-		FinishMove(cur, Enum.PlaybackState.Cancelled)
-	end
-
-	local ev = Instance.new("BindableEvent")
-	local handle = {
-		Goal = goal,
-		Speed = speed,
-		Done = false,
-		PlaybackState = Enum.PlaybackState.Playing,
-		Completed = ev.Event,
-		_event = ev,
-	}
-	function handle:Cancel()
-		FinishMove(self, Enum.PlaybackState.Cancelled)
-	end
-	MoveHandle = handle
-	tw = handle
-	StartMoveLoop()
-	return handle
+    while not Character or not Character.PrimaryPart or not Character:FindFirstChild("Humanoid") do
+        LogChange("tween_wait", "tween: waiting for character")
+        task.wait()
+    end
+    local rootPart = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+    if not rootPart then
+        LogChange("tween_root", "tween: root missing")
+        return
+    end
+    if typeof(v) == "CFrame" then
+        v = v.Position
+    end
+    Character.Humanoid.Sit = false
+    local targetCFrame = typeof(v) == "Vector3" and CFrame.new(v) or v
+    local pos = targetCFrame.Position + Vector3.new(0, high or 0, 0)
+    local rot = rootPart.CFrame - rootPart.Position
+    local finalCFrame = CFrame.new(pos) * rot
+    local distance = (rootPart.Position - finalCFrame.Position).Magnitude
+    local speed
+    if distance < 250 then
+        speed = 285
+    elseif distance < 500 then
+        speed = 260
+    elseif distance < 1000 then
+        speed = 240
+    else
+        speed = 200
+    end
+    local travelTime = distance / speed
+    if distance >= 1000 then
+        LogChange("long_tween", "tween: long travel")
+    end
+    tw = TweenService:Create(rootPart, TweenInfo.new(travelTime, Enum.EasingStyle.Linear, Enum.EasingDirection.Out), { CFrame = finalCFrame })
+    tw:Play()
+    return tw
 end
-
---[[
-local function BreakClouds()
+local function _BreakClouds()
 	if workspace.Map:FindFirstChild("Sky") then
 		for _, v in workspace.Map.Sky:GetChildren() do
 			if v:IsA("MeshPart") and v.Name == "cloud" and (Vector3.new(-4208.15869140625, 1089.8868408203125, -373.052490234375) - v.Position).Magnitude < 50 and not v:GetAttribute("Broken") then
@@ -481,221 +369,194 @@ local function BreakClouds()
 		end
 	end
 end
-]]
---
 local function SmartTween(t)
-	if World.Sea3() then
-		if not CheckItem("Valkyrie Helm") then
-			LogChange("entrance_block", "travel: missing valkyrie helm")
-			return
-		end
-	end
-	if typeof(t) == "CFrame" then
-		t = t.Position
-	end
-	while not Character or not Character.PrimaryPart or not Character:FindFirstChild("Humanoid") do
-		task.wait()
-	end
-	local _is
-	if World.Sea3() then
-		_is = {
-			{
-				Vector3.new(-5027.0302734375, 316.5475769042969, -3206.70361328125),
-				Vector3.new(5650.94775390625, 1017.2747802734375, -350.37918090820312),
-			},
-			{
-				Vector3.new(5650.94775390625, 1017.2747802734375, -350.37918090820312),
-				Vector3.new(-5027.0302734375, 316.5475769042969, -3206.70361328125),
-			},
-			{
-				Vector3.new(-12463.6025390625, 378.32705688476562, -7566.0830078125),
-				Vector3.new(-5060.41162109375, 316.5475769042969, -3193.224853515625),
-			},
-			{
-				Vector3.new(-5060.41162109375, 318.50201416015625, -3193.224853515625),
-				Vector3.new(-12463.6025390625, 376.3725280761719, -7566.0830078125),
-			},
-		}
-	elseif World.Sea2() then
-		_is = {
-			{ Vector3.new(-390, 332, 673), Vector3.new(-390, 332, 673) },
-			{ Vector3.new(2285, 15, 905), Vector3.new(2285, 15, 905) },
-			{ Vector3.new(923, 126, 32852), Vector3.new(923, 126, 32852) },
-			{ Vector3.new(-6509, 83, -133), Vector3.new(-6509, 83, -133) },
-		}
-	elseif World.Sea1() then
-		_is = {
-			{
-				Vector3.new(61163.8515625, 11.6796875, 1819.7841796875),
-				Vector3.new(4050.31103515625, -1.6880035400390625, -1814.1240234375),
-			},
-			{ Vector3.new(3864.8515625, 6.6796875, -1926.7841796875), Vector3.new(61170.046875, -2, 1952.833984375) },
-			{
-				Vector3.new(-4166.60986328125, 1093.697998046875, -347.16226196289062),
-				Vector3.new(-6020.27734375, 5469.15625, 2209.776123046875),
-			},
-		}
-	else
-		return
-	end
+    if World.Sea3() then
+        if not CheckItem("Valkyrie Helm") then
+            LogChange("entrance_block", "travel: missing valkyrie helm")
+            return
+        end
+    end
+    if typeof(t) == "CFrame" then
+        t = t.Position
+    end
+    while not Character or not Character.PrimaryPart or not Character:FindFirstChild("Humanoid") do
+        task.wait()
+    end
+    local _is
+    if World.Sea3() then
+        _is = {
+			{ Vector3.new(-5027.0302734375, 316.5475769042969, -3206.70361328125), Vector3.new(5650.94775390625, 1017.2747802734375, -350.37918090820312) },
+            { Vector3.new(5650.94775390625, 1017.2747802734375, -350.37918090820312), Vector3.new(-5027.0302734375, 316.5475769042969, -3206.70361328125) },
+            { Vector3.new(-12463.6025390625, 378.32705688476562, -7566.0830078125), Vector3.new(-5060.41162109375, 316.5475769042969, -3193.224853515625) },
+            { Vector3.new(-5060.41162109375, 318.50201416015625, -3193.224853515625), Vector3.new(-12463.6025390625, 376.3725280761719, -7566.0830078125) },
+        }
+    elseif World.Sea2() then
+        _is = {
+            { Vector3.new(-390, 332, 673), Vector3.new(-390, 332, 673) },
+            { Vector3.new(2285, 15, 905), Vector3.new(2285, 15, 905) },
+            { Vector3.new(923, 126, 32852), Vector3.new(923, 126, 32852) },
+            { Vector3.new(-6509, 83, -133), Vector3.new(-6509, 83, -133) },
+        }
+    elseif World.Sea1() then
+        _is = {
+			{ Vector3.new(61163.8515625, 11.6796875, 1819.7841796875), Vector3.new(4050.31103515625, -1.6880035400390625, -1814.1240234375) },
+            { Vector3.new(3864.8515625, 6.6796875, -1926.7841796875), Vector3.new(61170.046875, -2, 1952.833984375) },
+            { Vector3.new(-4166.60986328125, 1093.697998046875, -347.16226196289062), Vector3.new(-6020.27734375, 5469.15625, 2209.776123046875) },
+        }
+    else
+        return
+    end
 
-	local min = nil
-	local pos = 1
-	for i, v in ipairs(_is) do
-		local distanceToTarget = (t - v[1]).Magnitude
-		if min == nil then
-			min = distanceToTarget
-		else
-			if distanceToTarget < min then
-				min = distanceToTarget
-				pos = i
-			end
-		end
-	end
-	local dist = LocalPlayer:DistanceFromCharacter(t)
+    local min = nil
+    local pos = 1
+    for i, v in ipairs(_is) do
+        local distanceToTarget = (t - v[1]).Magnitude
+        if min == nil then
+            min = distanceToTarget
+        else
+            if distanceToTarget < min then
+                min = distanceToTarget
+                pos = i
+            end
+        end
+    end
+    local dist = LocalPlayer:DistanceFromCharacter(t)
 	local disttotp = LocalPlayer:DistanceFromCharacter(_is[pos][2])
-	if (min + disttotp) < dist and (tick() - LastTravel) >= 1 then
-		LastTravel = tick()
-		print("travel: using entrance")
-		tw = RunTween(_is[pos][2])
-		if tw then
-			tw.Completed:Wait()
-		end
+    if (min + disttotp) < dist and (tick() - LastTravel) >= 1 then
+        LastTravel = tick()
+        print("travel: using entrance")
+        tw = RunTween(_is[pos][2])
+        if tw then
+            tw.Completed:Wait()
+        end
 		task.wait(0.25)
 		print("travel: requesting entrance")
 		task.wait(0.25)
 		if not CollectionService:HasTag(LocalPlayer, "Teleporting") then
 			CommF_:InvokeServer("requestEntrance", _is[pos][1])
 		end
-		repeat
-			task.wait()
-		until LocalPlayer:DistanceFromCharacter(_is[pos][1]) < LocalPlayer:DistanceFromCharacter(_is[pos][2])
-		print("travel: entrance reached")
-		task.wait(0.25)
-	end
+		repeat task.wait() until (LocalPlayer:DistanceFromCharacter(_is[pos][1]) < LocalPlayer:DistanceFromCharacter(_is[pos][2]))
+        print("travel: entrance reached")
+        task.wait(0.25)
+    end
 end
 local function Tween(v, speed, high)
-	while not Character or not Character.PrimaryPart or not Character:FindFirstChild("Humanoid") do
-		task.wait()
-	end
-	local p = typeof(v) == "CFrame" and v.Position or v
-	if typeof(p) ~= "Vector3" or LocalPlayer:DistanceFromCharacter(p) > 400 then
-		SmartTween(v)
-	end
-	return RunTween(v, high)
+    while not Character or not Character.PrimaryPart or not Character:FindFirstChild("Humanoid") do
+        task.wait()
+    end
+    SmartTween(v)
+    return RunTween(v, high)
 end
 
 local function WaitForAliveCharacter()
-	while true do
-		local character = LocalPlayer.Character
-		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-		local root = character and character:FindFirstChild("HumanoidRootPart")
-		if character and humanoid and humanoid.Health > 0 and root then
-			return character, humanoid, root
-		end
-		task.wait(0.1)
-	end
+    while true do
+        local character = LocalPlayer.Character
+        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+        local root = character and character:FindFirstChild("HumanoidRootPart")
+        if character and humanoid and humanoid.Health > 0 and root then
+            return character, humanoid, root
+        end
+        task.wait(0.1)
+    end
 end
 
 local function TweenWithRespawnRetry(target, speed, high)
-	while true do
-		local currentCharacter = LocalPlayer.Character
-		local currentHumanoid = currentCharacter and currentCharacter:FindFirstChildOfClass("Humanoid")
-		local currentRoot = currentCharacter and currentCharacter:FindFirstChild("HumanoidRootPart")
-		if not currentCharacter or not currentHumanoid or currentHumanoid.Health <= 0 or not currentRoot then
-			LogChange("respawn_wait", "tween: waiting for respawn")
-		end
-		local startCharacter, humanoid, root = WaitForAliveCharacter()
-		LogChange("respawn_wait", "tween: character ready")
-		local died = false
-		local activeTween = nil
+    while true do
+        local currentCharacter = LocalPlayer.Character
+        local currentHumanoid = currentCharacter and currentCharacter:FindFirstChildOfClass("Humanoid")
+        local currentRoot = currentCharacter and currentCharacter:FindFirstChild("HumanoidRootPart")
+        if not currentCharacter or not currentHumanoid or currentHumanoid.Health <= 0 or not currentRoot then
+            LogChange("respawn_wait", "tween: waiting for respawn")
+        end
+        local startCharacter, humanoid, root = WaitForAliveCharacter()
+        LogChange("respawn_wait", "tween: character ready")
+        local died = false
+        local activeTween = nil
 
-		local diedConnection = humanoid.Died:Connect(function()
-			died = true
-			if activeTween then
-				pcall(function()
-					activeTween:Cancel()
-				end)
-			end
-		end)
+        local diedConnection = humanoid.Died:Connect(function()
+            died = true
+            if activeTween then
+                pcall(function()
+                    activeTween:Cancel()
+                end)
+            end
+        end)
 
-		local ok, tweenOrError = pcall(function()
-			return Tween(target, speed, high)
-		end)
+        local ok, tweenOrError = pcall(function()
+            return Tween(target, speed, high)
+        end)
 
-		if ok and tweenOrError then
-			activeTween = tweenOrError
+        if ok and tweenOrError then
+            activeTween = tweenOrError
 
-			local finished = false
-			local playbackState = nil
-			local completedConnection = activeTween.Completed:Connect(function(state)
-				playbackState = state
-				finished = true
-			end)
+            local finished = false
+            local playbackState = nil
+            local completedConnection = activeTween.Completed:Connect(function(state)
+                playbackState = state
+                finished = true
+            end)
 
-			local currentState = activeTween.PlaybackState
-			if currentState == Enum.PlaybackState.Completed or currentState == Enum.PlaybackState.Cancelled then
-				playbackState = currentState
-				finished = true
-			end
+            local currentState = activeTween.PlaybackState
+            if currentState == Enum.PlaybackState.Completed or currentState == Enum.PlaybackState.Cancelled then
+                playbackState = currentState
+                finished = true
+            end
 
-			if died then
-				pcall(function()
-					activeTween:Cancel()
-				end)
-			end
+            if died then
+                pcall(function()
+                    activeTween:Cancel()
+                end)
+            end
 
-			while not finished do
-				task.wait(0.05)
-			end
+            while not finished do
+                task.wait(0.05)
+            end
 
-			completedConnection:Disconnect()
-			diedConnection:Disconnect()
+            completedConnection:Disconnect()
+            diedConnection:Disconnect()
 
-			-- local currentCharacter = LocalPlayer.Character
-			local stillSameCharacter = currentCharacter == startCharacter
-				and humanoid.Parent ~= nil
-				and humanoid.Health > 0
-				and root.Parent ~= nil
-				and not died
+            local stillSameCharacter = currentCharacter == startCharacter
+                and humanoid.Parent ~= nil
+                and humanoid.Health > 0
+                and root.Parent ~= nil
+                and not died
 
-			if not stillSameCharacter then
-				print("tween: retry after respawn")
-				task.wait(0.1)
-			elseif playbackState == Enum.PlaybackState.Completed then
-				LogChange("tween_result", "tween: complete")
-				return true
-			else
-				LogChange("tween_result", "tween: cancelled")
-				return false
-			end
-		else
-			diedConnection:Disconnect()
-			local characterChanged = LocalPlayer.Character ~= startCharacter
-			if died or characterChanged or humanoid.Health <= 0 or not root.Parent then
-				task.wait(0.1)
-			else
-				if not ok then
-					warn("tween retry failed: " .. tostring(tweenOrError))
-				end
-				return false
-			end
-		end
-	end
+            if not stillSameCharacter then
+                print("tween: retry after respawn")
+                task.wait(0.1)
+            elseif playbackState == Enum.PlaybackState.Completed then
+                LogChange("tween_result", "tween: complete")
+                return true
+            else
+                LogChange("tween_result", "tween: cancelled")
+                return false
+            end
+        else
+            diedConnection:Disconnect()
+            local characterChanged = LocalPlayer.Character ~= startCharacter
+            if died or characterChanged or humanoid.Health <= 0 or not root.Parent then
+                task.wait(0.1)
+            else
+                if not ok then
+                    warn("tween retry failed: " .. tostring(tweenOrError))
+                end
+                return false
+            end
+        end
+    end
 end
 
--- Auto Dodge
--- task.spawn(function()
--- 	while true do
--- 		pcall(function()
--- 			local char = LocalPlayer.Character
--- 			if char and char.PrimaryPart and char:FindFirstChildOfClass("Humanoid") and char.Humanoid.Health > 0 then
--- 				CommE:FireServer("Dodge", nil, 30, true, workspace:GetServerTimeNow())
--- 			end
--- 		end)
--- 		task.wait(2.5)
--- 	end
--- end)
+task.spawn(function()
+	while true do
+		pcall(function()
+			local char = LocalPlayer.Character
+			if char and char.PrimaryPart and char:FindFirstChildOfClass("Humanoid") and char.Humanoid.Health > 0 then
+				CommE:FireServer("Dodge", nil, 30, true, workspace:GetServerTimeNow())
+			end
+		end)
+		task.wait(2.5)
+	end
+end)
 
 task.spawn(function()
 	while task.wait(0.5) do
@@ -705,25 +566,19 @@ task.spawn(function()
 				BonusMomentsRemoteFunction:InvokeServer("Escape from Alcatraz", "Provoke", "Puncher")
 				BonusMomentsRemoteFunction:InvokeServer("Escape from Alcatraz", "Provoke", "Digger")
 				BonusMomentsRemoteFunction:InvokeServer("Escape from Alcatraz", "Provoke", "Raft")
-				local success, controllerModule = pcall(require, ReplicatedStorage.Controllers.BonusMomentsController)
+				local success, controllerModule = pcall(require,  ReplicatedStorage.Controllers.BonusMomentsController)
 				if success and type(controllerModule) == "table" and rawget(controllerModule, "GetLoadedMoments") then
 					local loadedMoments = controllerModule:GetLoadedMoments()
 					for momentName, momentInstance in pairs(loadedMoments) do
 						if type(momentInstance) == "table" then
 							if type(momentInstance.Trove and momentInstance.Trove.Clean) == "function" then
-								pcall(function()
-									momentInstance.Trove:Clean()
-								end)
+								pcall(function() momentInstance.Trove:Clean() end)
 							end
 							if type(momentInstance._MainMaid and momentInstance._MainMaid.DoCleaning) == "function" then
-								pcall(function()
-									momentInstance._MainMaid:DoCleaning()
-								end)
+								pcall(function() momentInstance._MainMaid:DoCleaning() end)
 							end
 							if type(momentInstance._Maid and momentInstance._Maid.DoCleaning) == "function" then
-								pcall(function()
-									momentInstance._Maid:DoCleaning()
-								end)
+								pcall(function() momentInstance._Maid:DoCleaning() end)
 							end
 						end
 						loadedMoments[momentName] = nil
@@ -740,28 +595,17 @@ local function TeleportSeabeast(c5)
 	if (a - ab).Magnitude <= 175 then
 		Tween(c5.HumanoidRootPart.CFrame * CFrame.new(0, 300, 50), 280).Completed:Wait()
 	else
-		Tween(
-			CFrame.new(
-				c5.HumanoidRootPart.Position.X,
-				workspace.Map["WaterBase-Plane"].Position.Y + 200,
-				c5.HumanoidRootPart.Position.Z
-			),
-			280
-		).Completed:Wait()
+		Tween(CFrame.new(c5.HumanoidRootPart.Position.X,workspace.Map["WaterBase-Plane"].Position.Y + 200,c5.HumanoidRootPart.Position.Z),280).Completed:Wait()
 	end
 end
 
 local function CheckPirateBoat()
 	for _, v in workspace.Enemies:GetChildren() do
-		if
-			table.find({ "PirateBasic", "PirateBrigade" }, v.Name)
-			and v:FindFirstChild("Health")
-			and v.Health.Value > 0
-		then
+		if table.find({"PirateBasic","PirateBrigade"}, v.Name) and v:FindFirstChild("Health") and v.Health.Value > 0 then
 			return v
 		end
 	end
-	return
+	return false
 end
 
 local function CheckSeabeast()
@@ -781,12 +625,7 @@ end
 local function CheckBoat()
 	for _, v in workspace.Boats:GetChildren() do
 		if v:IsA("Model") then
-			if
-				v:FindFirstChild("Owner")
-				and tostring(v.Owner.Value) == LocalPlayer.Name
-				and v.Humanoid.Value > 0
-				and v:FindFirstChild("Engine")
-			then
+			if v:FindFirstChild("Owner") and tostring(v.Owner.Value) == LocalPlayer.Name and v.Humanoid.Value > 0 and v:FindFirstChild("Engine") then
 				if LocalPlayer:DistanceFromCharacter(v.Engine.CFrame.Position) <= 1750 then
 					return v
 				end
@@ -796,37 +635,8 @@ local function CheckBoat()
 	return false
 end
 
--- Check alive
-local DeadMobs = setmetatable({}, { __mode = "k" }) -- weak table, tự dọn
-local SkipMobs = setmetatable({}, { __mode = "k" }) -- mob bị bỏ qua tạm thời: [mob] = thời điểm hết hạn
-local function IsAlive(mob)
-	if not mob or not mob.Parent then
-		return false
-	end
-	if DeadMobs[mob] then
-		return false
-	end
-	local hum = mob:FindFirstChildOfClass("Humanoid")
-	local hrp = mob:FindFirstChild("HumanoidRootPart")
-	if not hum or not hrp then
-		return false
-	end
-	if hum.Health <= 0 then
-		return false
-	end
-	if hum:GetState() == Enum.HumanoidStateType.Dead then
-		return false
-	end
-	-- Blox Fruits có thêm value Health riêng ở một số quái
-	local hv = mob:FindFirstChild("Health")
-	if hv and hv:IsA("ValueBase") and hv.Value <= 0 then
-		return false
-	end
-	return true
-end
-
 local function GetElite()
-	for _, v in { "Diablo", "Deandre", "Urban", "Tyrant of the Skies" } do
+	for _, v in {"Diablo", "Deandre", "Urban", "Tyrant of the Skies"} do
 		local e = ReplicatedStorage:FindFirstChild(v) or workspace.Enemies:FindFirstChild(v)
 		if e and e:FindFirstChild("Humanoid") then
 			if e.Humanoid.Health > 0 then
@@ -838,15 +648,7 @@ local function GetElite()
 end
 
 local r, id
-for _, v in
-	{
-		ReplicatedStorage.Util,
-		ReplicatedStorage.Common,
-		ReplicatedStorage.Remotes,
-		ReplicatedStorage.Assets,
-		ReplicatedStorage.FX,
-	}
-do
+for _, v in {ReplicatedStorage.Util, ReplicatedStorage.Common, ReplicatedStorage.Remotes, ReplicatedStorage.Assets, ReplicatedStorage.FX} do
 	for _, n in v:GetChildren() do
 		if n:IsA("RemoteEvent") and n:GetAttribute("Id") then
 			r, id = n, n:GetAttribute("Id")
@@ -859,13 +661,13 @@ do
 	end)
 end
 
--- Old Attack
 local function Attack()
 	local char = Character
 	local parts = {}
 	for _, v in workspace.Enemies:GetChildren() do
 		local hrp = v:FindFirstChild("HumanoidRootPart")
-		if v ~= char and IsAlive(v) and LocalPlayer:DistanceFromCharacter(hrp.Position) <= 35 then
+		local hum = v:FindFirstChild("Humanoid")
+		if v ~= char and hrp and hum and hum.Health > 0 and LocalPlayer:DistanceFromCharacter(hrp.Position) <= 35 then
 			for _, _v in v:GetChildren() do
 				if _v:IsA("BasePart") and LocalPlayer:DistanceFromCharacter(hrp.Position) <= 35 then
 					parts[#parts + 1] = { v, _v }
@@ -878,21 +680,16 @@ local function Attack()
 	end
 	local tool = char:FindFirstChildOfClass("Tool")
 	if #parts > 0 and tool and (tool.ToolTip == "Melee" or tool.ToolTip == "Sword") then
-		-- if (tool.Name == "Black Leg" and tool.Level.Value >= 150) or (tool.Name == "Death Step" and tool.Level.Value >= 400) then
-		-- 	if LocalPlayer.PlayerGui.Main.Skills:FindFirstChild(tool.Name) and LocalPlayer.PlayerGui.Main.Skills[tool.Name].V.Cooldown.AbsoluteSize.X <= 0 then
-		-- 		VirtualInputManager:SendKeyEvent(true, "V", false, game)
-		-- 		VirtualInputManager:SendKeyEvent(false, "V", false, game)
-		-- 		task.wait(1.5)
-		-- 	end
-		-- end
+		if (tool.Name == "Black Leg" and tool.Level.Value >= 150) or (tool.Name == "Death Step" and tool.Level.Value >= 400) then
+			if LocalPlayer.PlayerGui.Main.Skills:FindFirstChild(tool.Name) and LocalPlayer.PlayerGui.Main.Skills[tool.Name].V.Cooldown.AbsoluteSize.X <= 0 then
+				VirtualInputManager:SendKeyEvent(true, "V", false, game)
+				VirtualInputManager:SendKeyEvent(false, "V", false, game)
+				task.wait(1.5)
+			end
+		end
 		ReplicatedStorage.Modules.Net["RE/RegisterAttack"]:FireServer()
 		local head = parts[1][1]:FindFirstChild("Head")
-		ReplicatedStorage.Modules.Net["RE/RegisterHit"]:FireServer(
-			head,
-			parts,
-			{},
-			tostring(LocalPlayer.UserId):sub(2, 4) .. tostring(coroutine.running()):sub(11, 15)
-		)
+		ReplicatedStorage.Modules.Net["RE/RegisterHit"]:FireServer( head, parts, {}, tostring(LocalPlayer.UserId):sub(2, 4) .. tostring(coroutine.running()):sub(11, 15) )
 		cloneref(r):FireServer(
 			string.gsub("RE/RegisterHit", ".", function(c)
 				return string.char(bit32.bxor(string.byte(c), math.floor(workspace:GetServerTimeNow() / 10 % 10) + 1))
@@ -903,52 +700,6 @@ local function Attack()
 		)
 	end
 end
-
--- New Attack()
--- local function Attack(target)
--- 	local char = Character
--- 	local parts = {}
--- 	local function collect(v)
--- 		local hrp = v:FindFirstChild("HumanoidRootPart")
--- 		if v ~= char and IsAlive(v) and LocalPlayer:DistanceFromCharacter(hrp.Position) <= 35 then
--- 			for _, p in v:GetChildren() do
--- 				if p:IsA("BasePart") then
--- 					parts[#parts + 1] = { v, p }
--- 				end
--- 			end
--- 		end
--- 	end
-
--- 	if target then
--- 		collect(target)
--- 	else
--- 		for _, v in workspace.Enemies:GetChildren() do
--- 			collect(v)
--- 		end
--- 	end
--- 	if #parts == 0 then return end
--- 	local tool = char:FindFirstChildOfClass("Tool")
--- 	if #parts > 0 and tool and (tool.ToolTip == "Melee" or tool.ToolTip == "Sword") then
--- 		if (tool.Name == "Black Leg" and tool.Level.Value >= 150) or (tool.Name == "Death Step" and tool.Level.Value >= 400) then
--- 			if LocalPlayer.PlayerGui.Main.Skills:FindFirstChild(tool.Name) and LocalPlayer.PlayerGui.Main.Skills[tool.Name].V.Cooldown.AbsoluteSize.X <= 0 then
--- 				VirtualInputManager:SendKeyEvent(true, "V", false, game)
--- 				VirtualInputManager:SendKeyEvent(false, "V", false, game)
--- 				task.wait(1.5)
--- 			end
--- 		end
--- 		ReplicatedStorage.Modules.Net["RE/RegisterAttack"]:FireServer()
--- 		local head = parts[1][1]:FindFirstChild("Head")
--- 		ReplicatedStorage.Modules.Net["RE/RegisterHit"]:FireServer( head, parts, {}, tostring(LocalPlayer.UserId):sub(2, 4) .. tostring(coroutine.running()):sub(11, 15) )
--- 		cloneref(r):FireServer(
--- 			string.gsub("RE/RegisterHit", ".", function(c)
--- 				return string.char(bit32.bxor(string.byte(c), math.floor(workspace:GetServerTimeNow() / 10 % 10) + 1))
--- 			end),
--- 			bit32.bxor(id + 909090, ReplicatedStorage.Modules.Net.seed:InvokeServer() * 2),
--- 			head,
--- 			parts
--- 		)
--- 	end
--- end
 
 local function _GetNearestChests()
 	local nearest, minDist = nil, 99999
@@ -970,7 +721,7 @@ local function IfTableHaveIndex(k)
 	for _ in k do
 		return true
 	end
-	return
+	return false
 end
 LastServersDataPulled = 0
 CachedServers = {}
@@ -988,7 +739,7 @@ local function GetServers()
 			return W
 		end
 	end
-	return
+	return nil
 end
 
 local function HopLowServer()
@@ -997,7 +748,7 @@ local function HopLowServer()
 			return ReplicatedStorage.__ServerBrowser:InvokeServer("teleport", i)
 		end
 	end
-	return
+	return nil
 end
 
 local function CheckSafezone(p)
@@ -1010,12 +761,7 @@ local function CheckSafezone(p)
 	if Character.Humanoid.Health > 0 then
 		for _, v in workspace["_WorldOrigin"].SafeZones:GetChildren() do
 			if v:IsA("Part") then
-				if
-					p
-					and p:FindFirstChild("PrimaryPart")
-					and (v.Position - p.PrimaryPart.Position).magnitude <= 200
-					and p.Humanoid.Health / p.Humanoid.MaxHealth >= 90 / 100
-				then
+				if p and p:FindFirstChild("PrimaryPart") and (v.Position - p.PrimaryPart.Position).magnitude <= 200 and p.Humanoid.Health / p.Humanoid.MaxHealth >= 90 / 100 then
 					return true
 				end
 			end
@@ -1028,12 +774,67 @@ BlacklistedPlayers = {
 	LocalPlayer.Name,
 }
 
-local Hop = function(k, W)
+local function _GetSkyRacePlayer()
+	for _, Player in Players:GetPlayers() do
+		if Player and Player.Character then
+			local Humanoid = Player.Character:FindFirstChild("Humanoid")
+			if not table.find(BlacklistedPlayers, Player.Name) and Humanoid and Humanoid.Health > 0 then
+				Hop()
+				if Player.Data.Race.Value == "Skypiea" and not Player:GetAttribute("IslandRaiding") then
+					if not CheckSafezone(Player) and LocalPlayer:DistanceFromCharacter(Player.Character.PrimaryPart.Position) < 12000 and Player.Character.PrimaryPart.CFrame.Y > 0 then
+						table.insert(BlacklistedPlayers, Player.Name)
+						return Player
+					end
+				end
+			end
+		end
+	end
+	return nil
+end
+
+local function _GetPlayerBoat()
+	for _, boat in workspace.Boats:GetChildren() do
+		if boat:IsA("Model") then
+			local Owner = boat:FindFirstChild("Owner")
+			local HD = boat:FindFirstChild("Humanoid")
+			if Owner and HD and tostring(Owner.Value) == LocalPlayer.Name and HD.Value > 0 then
+				return boat
+			end
+		end
+	end
+	return nil
+end
+
+local function _SendKey(key, hold)
+	VirtualInputManager:SendKeyEvent(true, key, false, game)
+	task.wait(hold)
+	VirtualInputManager:SendKeyEvent(false, key, false, game)
+end
+
+local function _GetSeabeast()
+	for _, sb in workspace.SeaBeasts:GetChildren() do
+		if sb.Health.Value > 30000 then
+			return sb
+		end
+	end
+	return nil
+end
+
+task.spawn(function()
+	while true do
+		GetServers()
+		task.wait(180)
+	end
+end)
+
+local ServerData
+
+Hop = function(k, W)
 	local check_isvalid = false
 	local h = GetServers()
 	local X = {}
 	for w, D in h do
-		table.insert(X, { JobId = w, Players = D.Count, LastUpdate = D.__LastUpdate, Region = D.Region })
+		table.insert(X, { JobId = w, Players = D.Count, LastUpdate = D.__LastUpdate, Region = D.Region, })
 	end
 	for _ = 1, #X do
 		while task.wait() do
@@ -1055,11 +856,7 @@ local Hop = function(k, W)
 	else
 		local servers = {}
 		local ok, req = pcall(function()
-			return game:HttpGet(
-				"https://games.roblox.com/v1/games/"
-					.. game.PlaceId
-					.. "/servers/Public?sortOrder=Asc&limit=100&excludeFullGames=true"
-			)
+			return game:HttpGet( "https://games.roblox.com/v1/games/" .. game.PlaceId .. "/servers/Public?sortOrder=Asc&limit=100&excludeFullGames=true" )
 		end)
 		if not ok or not req then
 			return
@@ -1071,13 +868,7 @@ local Hop = function(k, W)
 			return
 		end
 		for _, v in body.data do
-			if
-				type(v) == "table"
-				and tonumber(v.playing)
-				and tonumber(v.maxPlayers)
-				and v.playing < 2
-				and v.id ~= game.JobId
-			then
+			if type(v) == "table" and tonumber(v.playing) and tonumber(v.maxPlayers) and v.playing < 2 and v.id ~= game.JobId then
 				table.insert(servers, 1, v.id)
 			end
 		end
@@ -1087,152 +878,27 @@ local Hop = function(k, W)
 	end
 end
 
-local function _GetSkyRacePlayer()
-	for _, Player in Players:GetPlayers() do
-		if Player and Player.Character then
-			local Humanoid = Player.Character:FindFirstChild("Humanoid")
-			if not table.find(BlacklistedPlayers, Player.Name) and Humanoid and Humanoid.Health > 0 then
-				Hop()
-				if Player.Data.Race.Value == "Skypiea" and not Player:GetAttribute("IslandRaiding") then
-					if
-						not CheckSafezone(Player)
-						and LocalPlayer:DistanceFromCharacter(Player.Character.PrimaryPart.Position) < 12000
-						and Player.Character.PrimaryPart.CFrame.Y > 0
-					then
-						table.insert(BlacklistedPlayers, Player.Name)
-						return Player
-					end
-				end
-			end
-		end
-	end
-	return
-end
-
-local function _GetPlayerBoat()
-	for _, boat in workspace.Boats:GetChildren() do
-		if boat:IsA("Model") then
-			local Owner = boat:FindFirstChild("Owner")
-			local HD = boat:FindFirstChild("Humanoid")
-			if Owner and HD and tostring(Owner.Value) == LocalPlayer.Name and HD.Value > 0 then
-				return boat
-			end
-		end
-	end
-	return
-end
-
-local function _SendKey(key, hold)
-	VirtualInputManager:SendKeyEvent(true, key, false, game)
-	task.wait(hold)
-	VirtualInputManager:SendKeyEvent(false, key, false, game)
-end
-
-local function _GetSeabeast()
-	for _, sb in workspace.SeaBeasts:GetChildren() do
-		if sb.Health.Value > 30000 then
-			return sb
-		end
-	end
-	return
-end
-
-task.spawn(function()
-	while true do
-		GetServers()
-		task.wait(180)
-	end
-end)
-
-local function BringSG(v)
-	while not (Character and Character.PrimaryPart) do
-		task.wait()
-	end
-
-	local targets = {}
-	for _, x in workspace.Enemies:GetChildren() do
-		if x:FindFirstChild("HumanoidRootPart") and IsAlive(x) and (not v or x.Name == v) and (LocalPlayer.Position - x.HumanoidRootPart.Position).Magnitude <= math.huge then
-			targets[#targets + 1] = x
-			if #targets == 6 then
-				break
-			end
-		end
-	end
-	if #targets == 0 then
-		return
-	end
-	local t = targets[1].HumanoidRootPart.CFrame
-	for _, x in targets do
-		sethiddenproperty(x.HumanoidRootPart, "NetworkOwnershipRule", Enum.NetworkOwnership.Manual)
-		x.HumanoidRootPart.CFrame = t
-	end
-end
-
--- local BRING_MAX = 8 -- số mob tối đa gom lại mỗi lần
--- local BRING_RANGE = 180 -- chỉ gom mob trong bán kính này quanh người chơi
-
--- v     : tên mob cần gom (nil = gom mọi loại)
--- focus : mob đang đánh (Model) hoặc CFrame/Vector3 điểm tập trung.
---         Mob sẽ được gom về ĐÚNG chỗ người chơi đang đứng đánh,
---         nếu không truyền thì dùng mob gần người chơi nhất.
-local BringMob = function(v, focus)
+local BringMob = function(v, s)
 	if not Character or not Character.PrimaryPart then
 		return
 	end
-
 	local targets = {}
 	for _, x in workspace.Enemies:GetChildren() do
-		local root = x.PrimaryPart
-		if
-			root
-			and x:FindFirstChildOfClass("Humanoid")
-			and IsAlive(x)
-			and (not v or x.Name == v)
-			and LocalPlayer:DistanceFromCharacter(root.Position) <= 350
-		then
+		local h = x:FindFirstChildOfClass("Humanoid")
+		if x.PrimaryPart and h and h.Health > 0 and (not v or x.Name == v) and LocalPlayer:DistanceFromCharacter(x.PrimaryPart.Position) <= 180 then
 			targets[#targets + 1] = x
+			if #targets == 3 then
+				break
+			end
 		end
 	end
 	if #targets == 0 then
 		return
 	end
-
-	-- ưu tiên mob gần người chơi nhất
-	table.sort(targets, function(a, b)
-		return LocalPlayer:DistanceFromCharacter(a.PrimaryPart.Position)
-			< LocalPlayer:DistanceFromCharacter(b.PrimaryPart.Position)
-	end)
-
-	-- điểm tập trung
-	local anchor
-	if typeof(focus) == "Instance" then
-		local part
-		if focus.IsA("Model") then
-			part = focus.PrimaryPart or focus:FindFirstChild("HumanoidRootPart")
-		elseif focus.IsA("BasePart") then
-			part = focus
-		end
-		anchor = part and part.CFrame
-	elseif typeof(focus) == "CFrame" then
-		anchor = focus
-	elseif typeof(focus) == "Vector3" then
-		anchor = CFrame.new(focus)
-	end
-	anchor = anchor or targets[1].PrimaryPart.CFrame
-
-	local moved = 0
+	local t = targets[1].PrimaryPart.CFrame
 	for _, x in targets do
-		if x ~= focus then
-			local root = x.PrimaryPart
-			-- giành quyền điều khiển trước, rồi mới dịch chuyển
-			pcall(sethiddenproperty, root, "NetworkOwnershipRule", Enum.NetworkOwnership.Manual)
-			root.CanCollide = false
-			root.AssemblyLinearVelocity = Vector3.zero
-			root.CFrame = anchor
-			moved += 1
-			if moved >= 6 then
-				break
-			end
+		if isnetworkowner(x.PrimaryPart) then
+			x.PrimaryPart.CFrame = t
 		end
 	end
 end
@@ -1268,9 +934,7 @@ end
 local function Seabeast()
 	if not CheckSeabeast() and not CheckPirateBoat() then
 		if not CheckBoat() then
-			if
-				(Vector3.new(-12.7291985, 10.3120461, 2955.1543) - Character.HumanoidRootPart.Position).Magnitude > 8
-			then
+			if (Vector3.new(-12.7291985, 10.3120461, 2955.1543) - Character.HumanoidRootPart.Position).Magnitude > 8 then
 				Tween(CFrame.new(-12.7291985, 10.3120461, 2955.1543), 280).Completed:Wait()
 				CommF_:InvokeServer("BuyBoat", "PirateBrigade")
 			else
@@ -1307,23 +971,18 @@ local function Seabeast()
 end
 
 local function KillMonster(_v)
-	LogChange("combat_target", "combat: target " .. string.lower(tostring(_v)))
-	SetStatus("combat | target " .. string.lower(tostring(_v)))
+    LogChange("combat_target", "combat: target " .. string.lower(tostring(_v)))
+    SetStatus("combat | target " .. string.lower(tostring(_v)))
 	while not (Character and Character:FindFirstChildOfClass("Humanoid")) do
 		task.wait()
 	end
 	if Character.Humanoid.Health > 0 then
-		for _, v2 in { workspace.Enemies, ReplicatedStorage } do
+		for _, v2 in {workspace.Enemies, ReplicatedStorage} do
 			for _, v in v2:GetChildren() do
 				if v.Name:find(_v) and v.PrimaryPart and v:FindFirstChildOfClass("Humanoid") then
 					repeat
 						task.wait()
-						if
-							not v
-							or not v.PrimaryPart
-							or not v:FindFirstChildOfClass("Humanoid")
-							or v.Humanoid.Health <= 0
-						then
+						if not v or not v.PrimaryPart or not v:FindFirstChildOfClass("Humanoid") or v.Humanoid.Health <= 0 then
 							break
 						end
 						Tween(v.PrimaryPart.Position + Vector3.new(0, 25, 7), 350)
@@ -1334,10 +993,10 @@ local function KillMonster(_v)
 								Attack()
 							end
 						end
-					until not IsAlive(v)
-						-- or not v.PrimaryPart
-						-- or not v:FindFirstChildOfClass("Humanoid")
-						-- or v.Humanoid.Health <= 0
+					until not v
+						or not v.PrimaryPart
+						or not v:FindFirstChildOfClass("Humanoid")
+						or v.Humanoid.Health <= 0
 						or Character.Humanoid.Health <= 0
 						or not Character:FindFirstChild("Humanoid")
 					break
@@ -1351,22 +1010,22 @@ local lastTakeQuest = 0
 local QuestController, GetQuest, GetQuestData, GetQuestPosition
 
 GetQuestPosition = function()
-	local nearestPos = nil
-	local shortestdist = math.huge
-	for _, v in require(ReplicatedStorage.GuideModule).Data.NPCList do
-		if typeof(v) == "table" and v.Position then
-			for _, x in v do
-				if x == GetQuest()["NameQuest"] then
-					local distance = LocalPlayer:DistanceFromCharacter(v.Position)
-					if distance < shortestdist then
-						shortestdist = distance
-						nearestPos = v.Position
-					end
-				end
-			end
-		end
-	end
-	return nearestPos
+    local nearestPos = nil
+    local shortestdist = math.huge
+    for _, v in require(ReplicatedStorage.GuideModule).Data.NPCList do
+        if typeof(v) == "table" and v.Position then
+            for _, x in v do
+                if x == GetQuest()["NameQuest"] then
+                    local distance = LocalPlayer:DistanceFromCharacter(v.Position)
+                    if distance < shortestdist then
+                        shortestdist = distance
+                        nearestPos = v.Position
+                    end
+                end
+            end
+        end
+    end
+    return nearestPos
 end
 
 local function TakeQuest()
@@ -1374,20 +1033,14 @@ local function TakeQuest()
 		return
 	end
 	local q = GetQuest()
-	if q and q.NameQuest then
-		LogChange(
-			"quest_target",
-			"quest: "
-				.. string.lower(tostring(q.NameQuest))
-				.. " / "
-				.. string.lower(tostring(q.NameMonster or "unknown"))
-		)
-	else
-		LogChange("quest_target", "quest: no target")
-	end
+    if q and q.NameQuest then
+        LogChange("quest_target", "quest: " .. string.lower(tostring(q.NameQuest)) .. " / " .. string.lower(tostring(q.NameMonster or "unknown")))
+    else
+        LogChange("quest_target", "quest: no target")
+    end
 	if q and q.NameQuest and q.ID and (not GetQuestData() or QuestController.CurrentQuestName ~= q.NameQuest) then
 		local questPos = GetQuestPosition()
-		LogChange("quest_travel", questPos and "quest: traveling to npc" or "quest: npc position missing")
+        LogChange("quest_travel", questPos and "quest: traveling to npc" or "quest: npc position missing")
 		if not questPos then
 			LogChange("quest_travel", "quest: npc position missing, hopping server")
 			Hop()
@@ -1395,8 +1048,8 @@ local function TakeQuest()
 		if questPos and TweenWithRespawnRetry(questPos, 350) then
 			task.wait(0.25)
 			if LocalPlayer:DistanceFromCharacter(questPos) <= 15 then
-				LogChange("quest_start", "quest: starting " .. string.lower(tostring(q.NameQuest)))
-				SetStatus("quest | starting " .. string.lower(tostring(q.NameQuest)))
+                LogChange("quest_start", "quest: starting " .. string.lower(tostring(q.NameQuest)))
+                SetStatus("quest | starting " .. string.lower(tostring(q.NameQuest)))
 				CommF_:InvokeServer("StartQuest", q.NameQuest, q.ID)
 			end
 		end
@@ -1415,19 +1068,14 @@ local CakePrinceBosses = {
 	"Cake Prince",
 }
 local function GetCakePrince()
-	for _, v in { workspace.Enemies, ReplicatedStorage } do
+	for _, v in {workspace.Enemies, ReplicatedStorage} do
 		for _, v2 in v:GetChildren() do
-			if
-				table.find(CakePrinceBosses, v2.Name)
-				and v2:FindFirstChild("Humanoid")
-				and v2:FindFirstChild("HumanoidRootPart")
-				and v2.Humanoid.Health > 0
-			then
+			if table.find(CakePrinceBosses, v2.Name) and v2:FindFirstChild("Humanoid") and v2:FindFirstChild("HumanoidRootPart") and v2.Humanoid.Health > 0 then
 				return v2
 			end
 		end
 	end
-	return
+	return nil
 end
 
 QuestController = {
@@ -1441,7 +1089,7 @@ QuestController.Set = function(self, data)
 		for i, _ in data.Progress do
 			return i
 		end
-		return
+		return nil
 	end)()
 	self.CurrentQuestName = data.InternalQuestName
 end
@@ -1468,15 +1116,15 @@ local function GetLastQuest()
 		for i, _ in data.QuestData.Task do
 			return i
 		end
-		return
 	end
+	return nil
 end
 
 local function GetBestQuest()
 	local bestLevelReq = -1
 	local bestRnq, bestTaskName, bestRidq = nil, nil, nil
 	for rnq, v in QuestController.CachedQuestData do
-		if table.find({ "BartiloQuest", "Trainees", "MarineQuest", "CitizenQuest" }, tostring(rnq)) then
+		if table.find({ "BartiloQuest", "Trainees", "MarineQuest", "CitizenQuest", }, tostring(rnq)) then
 			continue
 		end
 		for ridq, ct in v do
@@ -1499,10 +1147,10 @@ local function GetBestQuest()
 	return bestLevelReq, bestRnq, bestTaskName, bestRidq
 end
 
+
 GetQuest = function()
 	local Level = LocalPlayer.Data.Level.Value
 	local msn, nq, idq
-	local _min = 0
 	if Level >= 275 and Level < 300 then
 		nq, msn, idq = "ColosseumQuest", "Togga Warrior", 1
 	elseif Level >= 1450 and World.Sea2() then
@@ -1510,7 +1158,7 @@ GetQuest = function()
 	elseif Level >= 700 and World.Sea1() then
 		nq, msn, idq = "FountainQuest", "Galley Captain", 2
 	else
-		_min, nq, msn, idq = GetBestQuest()
+		nq, msn, idq = GetBestQuest()
 	end
 	local q = {}
 	if Level >= 10 and not GetQuestData() and GetLastQuest() == msn then
@@ -1541,7 +1189,7 @@ end
 
 local function TakeQuestCake(b)
 	if not GetQuestData() then
-		LogChange("cake_quest", "quest: cake " .. string.lower(tostring(b)))
+        LogChange("cake_quest", "quest: cake " .. string.lower(tostring(b)))
 		local r = require(ReplicatedStorage.Quests)
 		local t = {
 			r.CakeQuest1,
@@ -1584,7 +1232,7 @@ end
 
 local function TakeQuestBone(b)
 	if not GetQuestData() then
-		LogChange("bone_quest", "quest: bones " .. string.lower(tostring(b)))
+        LogChange("bone_quest", "quest: bones " .. string.lower(tostring(b)))
 		local r = require(ReplicatedStorage.Quests)
 		local t = { r.HauntedQuest1, r.HauntedQuest2 }
 		local qn, id, lvrq
@@ -1625,16 +1273,7 @@ end
 local function GetMonsterName()
 	local _v = {}
 	for _, v in workspace.Enemies:GetChildren() do
-		if
-			not table.find(_v, v.Name)
-			and v:IsA("Model")
-			and v.Name ~= "PirateBasic"
-			and not v.Name:find("Brigade")
-			and not v.Name:find("FishBoat")
-			and v:FindFirstChildOfClass("Humanoid")
-			and v.Humanoid.Health > 0
-			and v:FindFirstChild("HumanoidRootPart")
-		then
+		if not table.find(_v, v.Name) and v:IsA("Model") and v.Name ~= "PirateBasic" and not v.Name:find("Brigade") and not v.Name:find("FishBoat") and v:FindFirstChildOfClass("Humanoid") and v.Humanoid.Health > 0 and v:FindFirstChild("HumanoidRootPart") then
 			table.insert(_v, v.Name)
 		end
 	end
@@ -1644,11 +1283,11 @@ local function GetMonsterName()
 			return name
 		end
 	end
-	return ""
+	return false
 end
 
 local function LoadItem(v, t)
-	CommF_:InvokeServer("LoadItem", v, { t })
+	CommF_:InvokeServer("LoadItem", v, { t, })
 end
 
 local function GetMaterial(name)
@@ -1662,54 +1301,68 @@ local function GetMaterial(name)
 	return 0
 end
 
--- Trả về true nếu GetSG đang thực sự làm gì đó (chiếm vòng lặp chính).
--- Trả về false nếu chỉ đang chờ (chưa trăng tròn, thiếu nguyên liệu, chưa đủ zombie,
--- hoặc đã xong) -> vòng lặp chính sẽ chuyển sang farm level thay vì đứng chờ.
+local function BringSG(v)
+	while not (Character and Character.PrimaryPart) do
+		task.wait()
+	end
+	local targets = {}
+	local p = Character.PrimaryPart
+	for _, x in workspace.Enemies:GetChildren() do
+		if x:FindFirstChild("HumanoidRootPart") and x:FindFirstChild("Humanoid") and x.Humanoid.Health > 0 and (not v or x.Name == v) and (p.Position - x.HumanoidRootPart.Position).Magnitude <= math.huge then
+			targets[#targets + 1] = x
+			if #targets == 6 then
+				break
+			end
+		end
+	end
+	if #targets == 0 then
+		return
+	end
+	local t = targets[1].HumanoidRootPart.CFrame
+	for _, x in targets do
+		sethiddenproperty(x.HumanoidRootPart, "NetworkOwnershipRule", Enum.NetworkOwnership.Manual)
+		x.HumanoidRootPart.CFrame = t
+	end
+end
+
+local function CheckZombie()
+	local zombie = 0
+	for _, v in workspace.Enemies:GetChildren() do
+		if v.Name == "Living Zombie" and v.Humanoid and v.Humanoid.Health > 0 then
+			zombie = zombie + 1
+			return zombie
+		end
+	end
+	return 0
+end
+
 local function GetSG()
-	LogChange("soul_guitar", "soul guitar: checking puzzle")
+    LogChange("soul_guitar", "soul guitar: checking puzzle")
 	local check = CommF_:InvokeServer("GuitarPuzzleProgress", "Check")
 	if not check then
-		if
-			Lighting.Sky.MoonTextureId == "http://www.roblox.com/asset/?id=9709149431"
-			and (Lighting.ClockTime > 16 or Lighting.ClockTime < 5)
-		then
-			LogChange("soul_guitar_stage", "soul guitar: doing gravestone ritual")
-			SetStatus("soul guitar | doing gravestone ritual")
+		if Lighting.Sky.MoonTextureId == "http://www.roblox.com/asset/?id=9709149431" and (Lighting.ClockTime > 16 or Lighting.ClockTime < 5) then
+            LogChange("soul_guitar_stage", "soul guitar: doing gravestone ritual")
+            SetStatus("soul guitar | doing gravestone ritual")
 			if LocalPlayer:DistanceFromCharacter(Vector3.new(-8654, 140, 6167)) > 50 then
 				Tween(CFrame.new(-8654, 140, 6167), 350).Completed:Wait()
 			end
 			CommF_:InvokeServer("gravestoneEvent", 2)
 			CommF_:InvokeServer("gravestoneEvent", 2, true)
-			return true
-		else
-			LogChange("soul_guitar_stage", "soul guitar: waiting for full moon")
-			return false -- chưa có trăng tròn: không chặn farm level
+        else
+            LogChange("soul_guitar_stage", "soul guitar: waiting for full moon")
+            SetStatus("soul guitar | waiting for full moon")
 		end
 	elseif check.Swamp == false then
-		LogChange("soul_guitar_stage", "soul guitar: clearing swamp")
-		SetStatus("soul guitar | clearing swamp")
-		if
-			(function()
-				local b = 0
-				for _, v in workspace.Enemies:GetChildren() do
-					if v.Name == "Living Zombie" and v.Humanoid and v.Humanoid.Health > 0 then
-						b = b + 1
-					end
-				end
-				return b
-			end)() == 6
+        LogChange("soul_guitar_stage", "soul guitar: clearing swamp")
+        SetStatus("soul guitar | clearing swamp")
+		if CheckZombie() == 6
 		then
 			repeat
 				for _, v in workspace.Enemies:GetChildren() do
 					if v.Name == "Living Zombie" and v.Humanoid and v.Humanoid.Health > 0 then
 						repeat
 							task.wait()
-							if
-								not v
-								or not v.PrimaryPart
-								or not v:FindFirstChild("Humanoid")
-								or v.Humanoid.Health <= 0
-							then
+							if not v or not v.PrimaryPart or not v:FindFirstChild("Humanoid") or v.Humanoid.Health <= 0 then
 								break
 							end
 							Tween(v.PrimaryPart.CFrame * CFrame.new(0, 15, 10), 350)
@@ -1728,89 +1381,62 @@ local function GetSG()
 				or (function()
 						local b = 0
 						for _, v in workspace.Enemies:GetChildren() do
-							if
-								v.Name == "Living Zombie"
-								and v.PrimaryPart
-								and v:FindFirstChild("Humanoid")
-								and v.Humanoid.Health > 0
-							then
+							if v.Name == "Living Zombie" and v.PrimaryPart and v:FindFirstChild("Humanoid") and v.Humanoid.Health > 0 then
 								b = b + 1
 							end
 						end
 						return b
 					end)()
 					== 0
-			return true
 		end
-		return false
 	elseif check.Gravestones == false then
-		LogChange("soul_guitar_stage", "soul guitar: solving gravestones")
-		SetStatus("soul guitar | solving gravestones")
+        LogChange("soul_guitar_stage", "soul guitar: solving gravestones")
+        SetStatus("soul guitar | solving gravestones")
 		CommF_:InvokeServer("GuitarPuzzleProgress", "Gravestones")
-		return true
 	elseif check.Ghost == false then
-		LogChange("soul_guitar_stage", "soul guitar: completing ghost challenge")
-		SetStatus("soul guitar | completing ghost challenge")
+        LogChange("soul_guitar_stage", "soul guitar: completing ghost challenge")
+        SetStatus("soul guitar | completing ghost challenge")
 		CommF_:InvokeServer("GuitarPuzzleProgress", "Ghost")
-		return true
 	elseif check.Trophies == false then
-		LogChange("soul_guitar_stage", "soul guitar: completing trophy challenge")
-		SetStatus("soul guitar | completing trophy challenge")
+        LogChange("soul_guitar_stage", "soul guitar: completing trophy challenge")
+        SetStatus("soul guitar | completing trophy challenge")
 		CommF_:InvokeServer("GuitarPuzzleProgress", "Trophies")
-		return true
 	elseif check.Pipes == false then
-		LogChange("soul_guitar_stage", "soul guitar: solving pipes")
-		SetStatus("soul guitar | solving pipes")
+        LogChange("soul_guitar_stage", "soul guitar: solving pipes")
+        SetStatus("soul guitar | solving pipes")
 		CommF_:InvokeServer("GuitarPuzzleProgress", "Pipes")
-		return true
 	elseif check.CraftedOnce == false then
-		if
-			LocalPlayer.Data.Fragments.Value >= 5000
-			and GetMaterial("Bones") >= 500
-			and GetMaterial("Ectoplasm") >= 250
-		then
-			LogChange("soul_guitar_stage", "soul guitar: crafting")
-			SetStatus("soul guitar | crafting")
+		if LocalPlayer.Data.Fragments.Value >= 5000 and GetMaterial("Bones") >= 500 and GetMaterial("Ectoplasm") >= 250 then
+            LogChange("soul_guitar_stage", "soul guitar: crafting")
+            SetStatus("soul guitar | crafting")
 			CommF_:InvokeServer("soulGuitarBuy")
-			return true
-		else
-			LogChange("soul_guitar_stage", "soul guitar: collecting materials")
-			SetStatus("soul guitar | collecting materials")
-			LogChange(
-				"soul_guitar_materials",
-				"soul guitar: fragments "
-					.. tostring(LocalPlayer.Data.Fragments.Value)
-					.. "/5000, bones "
-					.. tostring(GetMaterial("Bones"))
-					.. "/500, ectoplasm "
-					.. tostring(GetMaterial("Ectoplasm"))
-					.. "/250"
-			)
-			return false -- thiếu nguyên liệu: cứ farm level/bone bình thường
+        else
+            LogChange("soul_guitar_stage", "soul guitar: collecting materials")
+            SetStatus("soul guitar | collecting materials")
+            LogChange("soul_guitar_materials", "soul guitar: fragments " .. tostring(LocalPlayer.Data.Fragments.Value) .. "/5000, bones " .. tostring(GetMaterial("Bones")) .. "/500, ectoplasm " .. tostring(GetMaterial("Ectoplasm")) .. "/250")
 		end
 	end
-	return false -- đã xong hoặc không có gì để làm
 end
 
 local CheckMonster
 
 local function UnlockSecondSea()
-	LogChange("sea_unlock", "sea: unlocking second sea")
+    LogChange("sea_unlock", "sea: unlocking second sea")
 	local travel = CommF_:InvokeServer("TravelDressrosa")
 	if travel:find("Cannot") then
 		local data = CommF_:InvokeServer("DressrosaQuestProgress")
 		if not data.UsedKey then
 			if not data.TalkedDetective then
-				LogChange("sea2_stage", "sea 2: talking to detective")
-				SetStatus("sea 2 | talking to detective")
+                LogChange("sea2_stage", "sea 2: talking to detective")
+                SetStatus("sea 2 | talking to detective")
 				CommF_:InvokeServer("DressrosaQuestProgress", "Detective")
 			elseif LocalPlayer.Backpack:FindFirstChild("Key") then
 				Character.Humanoid:EquipTool(LocalPlayer.Backpack["Key"])
 			end
 			CommF_:InvokeServer("DressrosaQuestProgress", "UseKey")
 		elseif not data.KilledIceBoss then
-			LogChange("sea2_stage", "sea 2: defeating ice admiral")
-			SetStatus("sea 2 | defeating ice admiral")
+            LogChange("sea2_stage", "sea 2: defeating ice admiral")
+            SetStatus("sea 2 | defeating ice admiral")
 			if CheckMonster("Ice Admiral") then
 				KillMonster("Ice Admiral")
 			else
@@ -1849,51 +1475,56 @@ if World.Sea2() and zQuestProRemote then
 end
 
 local GetFruits
-
 PAUSE_AUTO_STORE = false
 
 local function UnlockThirdSea()
-	LogChange("sea_unlock", "sea: unlocking third sea")
+    LogChange("sea_unlock", "sea: unlocking third sea")
 	local check = CommF_:InvokeServer("ZQuestProgress", "Check")
 	if CommF_:InvokeServer("GetUnlockables").FlamingoAccess then
 		print("check: " .. tostring(check))
 		if check == 0 then
-			LogChange("sea3_stage", "sea 3: starting rip indra quest")
-			SetStatus("sea 3 | starting rip indra quest")
+            LogChange("sea3_stage", "sea 3: starting rip indra quest")
+            SetStatus("sea 3 | starting rip indra quest")
 			CommF_:InvokeServer("TravelZou")
 			if LocalPlayer:DistanceFromCharacter(Vector3.new(0, 0, 0)) < 20000 then
 				CommF_:InvokeServer("ZQuestProgress", "Begin")
 			end
 			if CheckMonster("rip_indra") then
 				KillMonster("rip_indra")
+				return false
 			else
 				LocalPlayer:Kick("Rejoin to fix blox kid")
+				return false
 			end
 		elseif check == 1 then
-			LogChange("sea3_stage", "sea 3: continuing quest")
-			SetStatus("sea 3 | continuing quest")
+            LogChange("sea3_stage", "sea 3: continuing quest")
+            SetStatus("sea 3 | continuing quest")
 			CommF_:InvokeServer("TravelZou")
+			return true
 		else
 			if CheckMonster("Don Swan") then
-				LogChange("sea3_stage", "sea 3: defeating don swan")
-				SetStatus("sea 3 | defeating don swan")
+                LogChange("sea3_stage", "sea 3: defeating don swan")
+                SetStatus("sea 3 | defeating don swan")
 				KillMonster("Don Swan")
 				SWAN_KILLED = true
 				CommF_:InvokeServer("ZQuestProgress", "Begin")
+				return false
 			else
 				if LocalPlayer:DistanceFromCharacter(Vector3.new(2288, 15, 863)) > 15 then
 					Tween(CFrame.new(2288, 15, 863), 350).Completed:Wait()
 					return true
 				end
+				return false
 			end
 		end
 	else
-		LogChange("sea3_stage", "sea 3: unlocking flamingo access")
-		SetStatus("sea 3 | unlocking flamingo access")
+        LogChange("sea3_stage", "sea 3: unlocking flamingo access")
+        SetStatus("sea 3 | unlocking flamingo access")
 		local talk = CommF_:InvokeServer("TalkTrevor", "1")
-		local df = GetFruitValue(1000000)
+		local df
 		if talk then
 			if talk == 1 or talk ~= 2 then
+				df = GetFruitValue(1000000)
 				if df then
 					if talk == 1 then
 						CommF_:InvokeServer("TalkTrevor", "2")
@@ -1906,6 +1537,7 @@ local function UnlockThirdSea()
 					CommF_:InvokeServer("TalkTrevor", "2")
 					CommF_:InvokeServer("TalkTrevor", "3")
 					PAUSE_AUTO_STORE = false
+					return
 				else
 					df = GetFruits()
 					if df then
@@ -1913,11 +1545,13 @@ local function UnlockThirdSea()
 							Tween(df:GetPivot(), 350).Completed:Wait()
 						end)
 					end
-					HopLowServer()
+					Hop()
 					task.wait(5)
+					return
 				end
 			end
 		end
+		return
 	end
 end
 
@@ -1931,14 +1565,9 @@ GetFruits = function()
 end
 
 local function GetCastleRaid()
-	for _, v in { workspace.Enemies, ReplicatedStorage } do
+	for _, v in {workspace.Enemies, ReplicatedStorage} do
 		for _, v2 in v:GetChildren() do
-			if
-				v2:GetAttribute("Level")
-				and v2:GetAttribute("Level") <= 1500
-				and v2:IsA("Model")
-				and (v2:GetPivot().Position - Vector3.new(-5000, 350, -3035)).Magnitude <= 1000
-			then
+			if v2:GetAttribute("Level") and v2:GetAttribute("Level") <= 1500 and v2:IsA("Model") and (v2:GetPivot().Position - Vector3.new(-5000, 350, -3035)).Magnitude <= 1000 then
 				return true
 			end
 		end
@@ -1951,13 +1580,13 @@ task.spawn(function()
 		if not PAUSE_AUTO_STORE then
 			pcall(function()
 				local gg = {}
-				for _, _v in { LocalPlayer.Backpack, LocalPlayer.Character } do
+				for _, _v in {LocalPlayer.Backpack, LocalPlayer.Character} do
 					if _v then
 						for _, v in _v:GetChildren() do
 							if v.Name:find("Fruit") and v:IsA("Tool") then
 								local ori = v:GetAttribute("OriginalName") or v.Name
 								if not CheckItem(v.Name) and not CheckItem(ori) then
-									table.insert(gg, { tool = v, ori = ori })
+									table.insert(gg, { tool = v, ori = ori, })
 								end
 							end
 						end
@@ -2081,7 +1710,7 @@ local function GetMaterialMon(material)
 		elseif material == "Dragon Scale" then
 			materialMon = {
 				"Dragon Crew Warrior",
-				"Dragon Crew Archer",
+				"Dragon Crew Archer"
 			}
 			materialPos = CFrame.new(6594, 383, 139)
 		elseif material == "Gunpowder" then
@@ -2099,17 +1728,12 @@ local function GetMaterialMon(material)
 end
 
 local function FarmMaterial(material)
-	LogChange("material", "material: farming " .. string.lower(tostring(material)))
+    LogChange("material", "material: farming " .. string.lower(tostring(material)))
 	GetMaterialMon(material)
 	local mob = nil
 	local min = math.huge
 	for _, v in workspace.Enemies:GetChildren() do
-		if
-			v.PrimaryPart
-			and v:FindFirstChild("Humanoid")
-			and v.Humanoid.Health > 0
-			and table.find(materialMon, v.Name)
-		then
+		if v.PrimaryPart and v:FindFirstChild("Humanoid") and v.Humanoid.Health > 0 and table.find(materialMon, v.Name) then
 			local dist = LocalPlayer:DistanceFromCharacter(v.PrimaryPart.Position)
 			if dist < min then
 				min = dist
@@ -2118,8 +1742,8 @@ local function FarmMaterial(material)
 		end
 	end
 	if mob and mob.PrimaryPart and mob.Humanoid and mob.Humanoid.Health > 0 then
-		LogChange("material_target", "material: target found for " .. string.lower(tostring(material)))
-		SetStatus("material | fighting for " .. string.lower(tostring(material)))
+        LogChange("material_target", "material: target found for " .. string.lower(tostring(material)))
+        SetStatus("material | fighting for " .. string.lower(tostring(material)))
 		repeat
 			task.wait()
 			EquipWeapon()
@@ -2127,14 +1751,14 @@ local function FarmMaterial(material)
 			if LocalPlayer:DistanceFromCharacter(mob.PrimaryPart.CFrame.Position) <= 200 then
 				Tween(mob.PrimaryPart.CFrame * CFrame.new(0, 20, 10), math.huge)
 				if LocalPlayer:DistanceFromCharacter(mob.PrimaryPart.CFrame.Position) <= 45 then
-					BringMob(mob.Name, mob)
+					BringMob(mob.Name)
 					Attack()
 				end
 			end
 		until not mob or not mob.PrimaryPart or not mob:FindFirstChild("Humanoid") or mob.Humanoid.Health <= 0
 	else
-		LogChange("material_target", "material: waiting for " .. string.lower(tostring(material)) .. " spawn")
-		SetStatus("material | waiting for " .. string.lower(tostring(material)) .. " spawn")
+        LogChange("material_target", "material: waiting for " .. string.lower(tostring(material)) .. " spawn")
+        SetStatus("material | waiting for " .. string.lower(tostring(material)) .. " spawn")
 		Tween(materialPos, 350).Completed:Wait()
 	end
 end
@@ -2143,22 +1767,7 @@ local function GetRaceGrade()
 	local race = LocalPlayer.Data.Race
 	if LocalPlayer.Backpack:FindFirstChild("Awakening") or Character:FindFirstChild("Awakening") then
 		return "V4"
-	elseif
-		LocalPlayer.Backpack:FindFirstChild("Last Resort")
-		or Character:FindFirstChild("Last Resort")
-		or LocalPlayer.Backpack:FindFirstChild("Agility")
-		or LocalPlayer.Character:FindFirstChild("Agility")
-		or LocalPlayer.Backpack:FindFirstChild("Water Body")
-		or Character:FindFirstChild("Water Body")
-		or LocalPlayer.Backpack:FindFirstChild("Heavenly Blood")
-		or Character:FindFirstChild("Heavenly Blood")
-		or LocalPlayer.Backpack:FindFirstChild("Heightened Senses")
-		or Character:FindFirstChild("Heightened Senses")
-		or LocalPlayer.Backpack:FindFirstChild("Energy Core")
-		or Character:FindFirstChild("Energy Core")
-		or LocalPlayer.Backpack:FindFirstChild("Primordial Reign")
-		or Character:FindFirstChild("Primordial Reign")
-	then
+	elseif LocalPlayer.Backpack:FindFirstChild("Last Resort") or Character:FindFirstChild("Last Resort") or LocalPlayer.Backpack:FindFirstChild("Agility") or LocalPlayer.Character:FindFirstChild("Agility") or LocalPlayer.Backpack:FindFirstChild("Water Body") or Character:FindFirstChild("Water Body") or LocalPlayer.Backpack:FindFirstChild("Heavenly Blood") or Character:FindFirstChild("Heavenly Blood") or LocalPlayer.Backpack:FindFirstChild("Heightened Senses") or Character:FindFirstChild("Heightened Senses") or LocalPlayer.Backpack:FindFirstChild("Energy Core") or Character:FindFirstChild("Energy Core") or LocalPlayer.Backpack:FindFirstChild("Primordial Reign") or Character:FindFirstChild("Primordial Reign") then
 		return "V3"
 	elseif race:FindFirstChild("Evolved") then
 		return "V2"
@@ -2169,7 +1778,7 @@ end
 
 BindedMeleeNPCNames = {}
 local function MeleeNPCPosition(a, b, c)
-	for i, v in { a, b, c } do
+	for i, v in {a, b, c} do
 		if v and World["Sea" .. i]() then
 			return v
 		end
@@ -2228,10 +1837,10 @@ local function _GetMastery(name)
 end
 
 local function DoRaceV2()
-	LogChange("race_mode", "race v2: checking progress")
+    LogChange("race_mode", "race v2: checking progress")
 	if not World.Sea2() then
-		LogChange("race_v2_travel", "race v2: traveling to sea 2")
-		SetStatus("race v2 | traveling to sea 2")
+        LogChange("race_v2_travel", "race v2: traveling to sea 2")
+        SetStatus("race v2 | traveling to sea 2")
 		while true do
 			CommF_:InvokeServer("TravelDressrosa")
 			task.wait(5)
@@ -2240,54 +1849,49 @@ local function DoRaceV2()
 	if not LocalPlayer.Data.Race:FindFirstChild("Evolved") then
 		local check = CommF_:InvokeServer("Alchemist", "1")
 		if check == 0 then
-			LogChange("race_v2_stage", "race v2: talking to alchemist")
-			SetStatus("race v2 | talking to alchemist")
+            LogChange("race_v2_stage", "race v2: talking to alchemist")
+            SetStatus("race v2 | talking to alchemist")
 			CommF_:InvokeServer("Alchemist", "2")
 		elseif check == 1 then
-			if LocalPlayer.Backpack:FindFirstChild("Flower 1") or Character:FindFirstChild("Flower 1") then
-				LogChange("race_v2_flower1", "race v2: flower 1 collected")
-			end
-			if LocalPlayer.Backpack:FindFirstChild("Flower 2") or Character:FindFirstChild("Flower 2") then
-				LogChange("race_v2_flower2", "race v2: flower 2 collected")
-			end
-			if LocalPlayer.Backpack:FindFirstChild("Flower 3") or Character:FindFirstChild("Flower 3") then
-				LogChange("race_v2_flower3", "race v2: flower 3 collected")
-			end
+            if LocalPlayer.Backpack:FindFirstChild("Flower 1") or Character:FindFirstChild("Flower 1") then
+                LogChange("race_v2_flower1", "race v2: flower 1 collected")
+            end
+            if LocalPlayer.Backpack:FindFirstChild("Flower 2") or Character:FindFirstChild("Flower 2") then
+                LogChange("race_v2_flower2", "race v2: flower 2 collected")
+            end
+            if LocalPlayer.Backpack:FindFirstChild("Flower 3") or Character:FindFirstChild("Flower 3") then
+                LogChange("race_v2_flower3", "race v2: flower 3 collected")
+            end
 			if not LocalPlayer.Backpack:FindFirstChild("Flower 1") and not Character:FindFirstChild("Flower 1") then
-				LogChange("race_v2_stage", "race v2: collecting flower 1")
-				SetStatus("race v2 | collecting flower 1")
+                LogChange("race_v2_stage", "race v2: collecting flower 1")
+                SetStatus("race v2 | collecting flower 1")
 				Tween(workspace.Flower1.CFrame, 350)
 				firetouchinterest(workspace.Flower1, Character.HumanoidRootPart, 1)
 				firetouchinterest(workspace.Flower1, Character.HumanoidRootPart, 0)
-				LogChange("race_v2_flower1", "race v2: flower 1 collected")
+                LogChange("race_v2_flower1", "race v2: flower 1 collected")
 			elseif not LocalPlayer.Backpack:FindFirstChild("Flower 2") and not Character:FindFirstChild("Flower 2") then
-				LogChange("race_v2_stage", "race v2: collecting flower 2")
-				SetStatus("race v2 | collecting flower 2")
+                LogChange("race_v2_stage", "race v2: collecting flower 2")
+                SetStatus("race v2 | collecting flower 2")
 				Tween(workspace.Flower2.CFrame, 350)
 				firetouchinterest(workspace.Flower2, Character.HumanoidRootPart, 1)
 				firetouchinterest(workspace.Flower2, Character.HumanoidRootPart, 0)
-				LogChange("race_v2_flower2", "race v2: flower 2 collected")
+                LogChange("race_v2_flower2", "race v2: flower 2 collected")
 			elseif not LocalPlayer.Backpack:FindFirstChild("Flower 3") and not Character:FindFirstChild("Flower 3") then
 				if workspace.Enemies:FindFirstChild("Zombie") then
-					LogChange("race_v2_stage", "race v2: farming zombie for flower 3")
-					SetStatus("race v2 | farming zombie for flower 3")
+                    LogChange("race_v2_stage", "race v2: farming zombie for flower 3")
+                    SetStatus("race v2 | farming zombie for flower 3")
 					for _, v in workspace.Enemies:GetChildren() do
 						if v.Name == "Zombie" then
 							repeat
 								task.wait()
-								if
-									not v
-									or not v.PrimaryPart
-									or not v:FindFirstChild("Humanoid")
-									or v.Humanoid.Health <= 0
-								then
+								if not v or not v.PrimaryPart or not v:FindFirstChild("Humanoid") or v.Humanoid.Health <= 0 then
 									break
 								end
 								Tween(v.PrimaryPart.CFrame * CFrame.new(0, 15, 10), 350)
 								if LocalPlayer:DistanceFromCharacter(v.PrimaryPart.Position) <= 200 then
 									Tween(v.PrimaryPart.CFrame * CFrame.new(0, 15, 10), math.huge)
 									EquipWeapon()
-									BringMob(v.Name, v)
+									BringMob(v.Name)
 									Attack()
 								end
 							until LocalPlayer.Backpack:FindFirstChild("Flower 3")
@@ -2298,19 +1902,19 @@ local function DoRaceV2()
 						end
 					end
 				else
-					LogChange("race_v2_stage", "race v2: waiting for zombie spawn")
-					SetStatus("race v2 | waiting for zombie spawn")
+                    LogChange("race_v2_stage", "race v2: waiting for zombie spawn")
+                    SetStatus("race v2 | waiting for zombie spawn")
 					Tween(CFrame.new(-5685, 48, -853), 350).Completed:Wait()
 				end
 			end
 		elseif check == 2 then
-			LogChange("race_v2_stage", "race v2: submitting flowers")
-			SetStatus("race v2 | submitting flowers")
+            LogChange("race_v2_stage", "race v2: submitting flowers")
+            SetStatus("race v2 | submitting flowers")
 			CommF_:InvokeServer("Alchemist", "3")
 		end
-	else
-		LogChange("race_v2_stage", "race v2: already evolved")
-		SetStatus("race v2 | already evolved")
+    else
+        LogChange("race_v2_stage", "race v2: already evolved")
+        SetStatus("race v2 | already evolved")
 	end
 end
 
@@ -2321,10 +1925,10 @@ end
 MinkQuestStage = 0
 HumanQuestStage = 0
 local function DoRaceV3()
-	LogChange("race_mode", "race v3: checking progress")
+    LogChange("race_mode", "race v3: checking progress")
 	if not World.Sea2() then
-		LogChange("race_v3_travel", "race v3: traveling to sea 2")
-		SetStatus("race v3 | traveling to sea 2")
+        LogChange("race_v3_travel", "race v3: traveling to sea 2")
+        SetStatus("race v3 | traveling to sea 2")
 		while true do
 			CommF_:InvokeServer("TravelDressrosa")
 			task.wait(5)
@@ -2333,14 +1937,14 @@ local function DoRaceV3()
 	local race = LocalPlayer.Data.Race.Value
 	local check = CommF_:InvokeServer("Wenlocktoad", "1")
 	if check == 0 then
-		LogChange("race_v3_stage", "race v3: starting quest")
-		SetStatus("race v3 | starting quest")
+        LogChange("race_v3_stage", "race v3: starting quest")
+        SetStatus("race v3 | starting quest")
 		CommF_:InvokeServer("Wenlocktoad", "2")
 	elseif check == 1 then
 		if race == "Human" then
 			if HumanQuestStage == 0 then
-				LogChange("race_v3_stage", "race v3: fighting jeremy")
-				SetStatus("race v3 | fighting jeremy")
+                LogChange("race_v3_stage", "race v3: fighting jeremy")
+                SetStatus("race v3 | fighting jeremy")
 				if CheckMonster("Jeremy") then
 					KillMonster("Jeremy")
 					HumanQuestStage = 1
@@ -2348,8 +1952,8 @@ local function DoRaceV3()
 					Tween(CFrame.new(2333.209228515625, 449.2427062988281, 699.5128784179688), 300).Completed:Wait()
 				end
 			elseif HumanQuestStage == 1 then
-				LogChange("race_v3_stage", "race v3: fighting diamond")
-				SetStatus("race v3 | fighting diamond")
+                LogChange("race_v3_stage", "race v3: fighting diamond")
+                SetStatus("race v3 | fighting diamond")
 				if CheckMonster("Diamond") then
 					KillMonster("Diamond")
 					HumanQuestStage = 2
@@ -2357,8 +1961,8 @@ local function DoRaceV3()
 					Tween(CFrame.new(-1713.5589599609375, 198.99554443359375, -104.31584167480469), 300).Completed:Wait()
 				end
 			elseif HumanQuestStage == 2 then
-				LogChange("race_v3_stage", "race v3: fighting orbitus")
-				SetStatus("race v3 | fighting orbitus")
+                LogChange("race_v3_stage", "race v3: fighting orbitus")
+                SetStatus("race v3 | fighting orbitus")
 				if CheckMonster("Orbitus") then
 					KillMonster("Orbitus")
 					HumanQuestStage = 3
@@ -2366,26 +1970,26 @@ local function DoRaceV3()
 					Tween(CFrame.new(-2148.7568359375, 73.27831268310547, -4304.4130859375), 300).Completed:Wait()
 				end
 			elseif HumanQuestStage == 3 then
-				LogChange("race_v3_stage", "race v3: completing human trial")
-				SetStatus("race v3 | completing human trial")
+                LogChange("race_v3_stage", "race v3: completing human trial")
+                SetStatus("race v3 | completing human trial")
 				CommF_:InvokeServer("Wenlocktoad", "3")
 			end
 		elseif race == "Rabbit" then
 			for _, v in workspace.ChestModels:GetChildren() do
 				if MinkQuestStage < 30 then
-					LogChange("race_v3_chests", "race v3: collecting chest " .. tostring(MinkQuestStage + 1) .. "/30")
-					SetStatus("race v3 | collecting chest " .. tostring(MinkQuestStage + 1) .. "/30")
+                    LogChange("race_v3_chests", "race v3: collecting chest " .. tostring(MinkQuestStage + 1) .. "/30")
+                    SetStatus("race v3 | collecting chest " .. tostring(MinkQuestStage + 1) .. "/30")
 					Tween(v.WorldPivot.Position, 350).Completed:Wait()
 					MinkQuestStage = MinkQuestStage + 1
 				elseif MinkQuestStage >= 30 then
-					LogChange("race_v3_stage", "race v3: completing rabbit trial")
-					SetStatus("race v3 | completing rabbit trial")
+                    LogChange("race_v3_stage", "race v3: completing rabbit trial")
+                    SetStatus("race v3 | completing rabbit trial")
 					CommF_:InvokeServer("Wenlocktoad", "3")
 				end
 			end
 		elseif race == "Fishman" then
-			LogChange("race_v3_stage", "race v3: farming sea beasts")
-			SetStatus("race v3 | farming sea beasts")
+            LogChange("race_v3_stage", "race v3: farming sea beasts")
+            SetStatus("race v3 | farming sea beasts")
 			repeat
 				Seabeast()
 				task.wait(1)
@@ -2393,12 +1997,12 @@ local function DoRaceV3()
 			until GetRaceGrade() == "V3" or not string.find(race, "Fish")
 		end
 	elseif check == 2 then
-		LogChange("race_v3_stage", "race v3: completing trial")
-		SetStatus("race v3 | completing trial")
+        LogChange("race_v3_stage", "race v3: completing trial")
+        SetStatus("race v3 | completing trial")
 		CommF_:InvokeServer("Wenlocktoad", "3")
-	else
-		LogChange("race_v3_stage", "race v3: waiting for trial")
-		SetStatus("race v3 | waiting for trial")
+    else
+        LogChange("race_v3_stage", "race v3: waiting for trial")
+        SetStatus("race v3 | waiting for trial")
 	end
 end
 
@@ -2426,14 +2030,14 @@ local Travel = {
 				task.wait(10)
 			end
 		end
-	end,
+	end
 }
 
 local function GetGodHuman()
-	LogChange("godhuman", "godhuman: checking requirements")
+    LogChange("godhuman", "godhuman: checking requirements")
 	local check = CommF_:InvokeServer("BuyGodhuman", true)
 	if check ~= 0 and check ~= 1 then
-		for i, v in { "Dragon Scale", "Fish Tail", "Mystic Droplet", "Magma Ore" } do
+		for i, v in {"Dragon Scale", "Fish Tail", "Mystic Droplet", "Magma Ore"} do
 			local max = 0
 			if (i % 2) > 0 then
 				max = 10
@@ -2441,10 +2045,7 @@ local function GetGodHuman()
 				max = 20
 			end
 			if GetMaterial(v) < max then
-				LogChange(
-					"godhuman_material",
-					"godhuman: " .. string.lower(v) .. " " .. tostring(GetMaterial(v)) .. "/" .. tostring(max)
-				)
+                LogChange("godhuman_material", "godhuman: " .. string.lower(v) .. " " .. tostring(GetMaterial(v)) .. "/" .. tostring(max))
 				if (i == 1 or i == 2) and not World.Sea3() then
 					Travel.Sea3()
 				elseif (i == 3 or i == 4) and not World.Sea2() then
@@ -2456,17 +2057,17 @@ local function GetGodHuman()
 				until GetMaterial(v) >= max
 			end
 		end
-		LogChange("godhuman_stage", "godhuman: traveling to buyer")
-		SetStatus("godhuman | traveling to buyer")
+        LogChange("godhuman_stage", "godhuman: traveling to buyer")
+        SetStatus("godhuman | traveling to buyer")
 		Travel.Sea3()
 		TweenToMeleeBuyer("Godhuman")
-		LogChange("godhuman_stage", "godhuman: purchasing style")
-		SetStatus("godhuman | purchasing style")
+        LogChange("godhuman_stage", "godhuman: purchasing style")
+        SetStatus("godhuman | purchasing style")
 		CommF_:InvokeServer("BuyGodhuman", true)
 		CommF_:InvokeServer("BuyGodhuman")
 	else
-		LogChange("godhuman_stage", "godhuman: purchasing style")
-		SetStatus("godhuman | purchasing style")
+        LogChange("godhuman_stage", "godhuman: purchasing style")
+        SetStatus("godhuman | purchasing style")
 		Travel.Sea3()
 		TweenToMeleeBuyer("Godhuman")
 		CommF_:InvokeServer("BuyGodhuman")
@@ -2474,26 +2075,20 @@ local function GetGodHuman()
 end
 
 local function GetSaber()
-	LogChange("saber", "saber: checking progress")
+    LogChange("saber", "saber: checking progress")
 	Travel.Sea1()
 	CommF_:InvokeServer("AbandonQuest")
 	local data = CommF_:InvokeServer("ProQuestProgress")
 	if data.UsedRelic == false then
-		LogChange("saber_stage", "saber: solving jungle puzzle")
-		SetStatus("saber | solving jungle puzzle")
-		while
-			not (
-				workspace.Map:FindFirstChild("Jungle")
-				and workspace.Map.Jungle:FindFirstChild("QuestPlates")
-				and workspace.Map.Jungle.QuestPlates:FindFirstChild("Door")
-			)
-		do
+        LogChange("saber_stage", "saber: solving jungle puzzle")
+        SetStatus("saber | solving jungle puzzle")
+		while not (workspace.Map:FindFirstChild("Jungle") and workspace.Map.Jungle:FindFirstChild("QuestPlates") and workspace.Map.Jungle.QuestPlates:FindFirstChild("Door")) do
 			task.wait()
 			Tween(CFrame.new(-1254.25439453125, 18.39460563659668, 342.31976318359375), 350)
 		end
 		if workspace.Map.Jungle.QuestPlates.Door.Transparency == 0 then
-			LogChange("saber_stage", "saber: activating jungle plates")
-			SetStatus("saber | activating jungle plates")
+            LogChange("saber_stage", "saber: activating jungle plates")
+            SetStatus("saber | activating jungle plates")
 			for _, v in workspace.Map.Jungle.QuestPlates:GetChildren() do
 				if v:IsA("Model") and string.find(v.Name, "Plate") then
 					firetouchinterest(v.Button, Character.HumanoidRootPart, 1)
@@ -2502,8 +2097,8 @@ local function GetSaber()
 			end
 		else
 			if data.UsedTorch == false then
-				LogChange("saber_stage", "saber: collecting torch")
-				SetStatus("saber | collecting torch")
+                LogChange("saber_stage", "saber: collecting torch")
+                SetStatus("saber | collecting torch")
 				if LocalPlayer.Backpack:FindFirstChild("Torch") or Character:FindFirstChild("Torch") then
 					CommF_:InvokeServer("ProQuestProgress", "DestroyTorch")
 				else
@@ -2512,8 +2107,8 @@ local function GetSaber()
 			else
 				if data.UsedCup then
 					if data.TalkedSon and data.KilledMob then
-						LogChange("saber_stage", "saber: placing relic")
-						SetStatus("saber | placing relic")
+                        LogChange("saber_stage", "saber: placing relic")
+                        SetStatus("saber | placing relic")
 						if not data.UsedRelic then
 							CommF_:InvokeServer("ProQuestProgress", "RichSon")
 							if not Character:FindFirstChild("Relic") then
@@ -2522,19 +2117,19 @@ local function GetSaber()
 							CommF_:InvokeServer("ProQuestProgress", "PlaceRelic")
 						end
 					elseif data.TalkedSon == false then
-						LogChange("saber_stage", "saber: talking to rich son")
-						SetStatus("saber | talking to rich son")
+                        LogChange("saber_stage", "saber: talking to rich son")
+                        SetStatus("saber | talking to rich son")
 						CommF_:InvokeServer("ProQuestProgress", "RichSon")
 					elseif data.KilledMob == false then
-						LogChange("saber_stage", "saber: defeating mob leader")
-						SetStatus("saber | defeating mob leader")
+                        LogChange("saber_stage", "saber: defeating mob leader")
+                        SetStatus("saber | defeating mob leader")
 						if CheckMonster("Mob Leader") then
 							KillMonster("Mob Leader")
 						end
 					end
 				else
-					LogChange("saber_stage", "saber: filling cup")
-					SetStatus("saber | filling cup")
+                    LogChange("saber_stage", "saber: filling cup")
+                    SetStatus("saber | filling cup")
 					CommF_:InvokeServer("ProQuestProgress", "GetCup")
 					if not Character:FindFirstChild("Cup") then
 						Character.Humanoid:EquipTool(LocalPlayer.Backpack:FindFirstChild("Cup"))
@@ -2545,25 +2140,21 @@ local function GetSaber()
 			end
 		end
 	else
-		LogChange("saber_stage", "saber: fighting saber expert")
-		SetStatus("saber | fighting saber expert")
+        LogChange("saber_stage", "saber: fighting saber expert")
+        SetStatus("saber | fighting saber expert")
 		if CheckMonster("Saber Expert") then
 			KillMonster("Saber Expert")
 		else
-			Tween(
-				ReplicatedStorage.FortBuilderReplicatedSpawnPositionsFolder["Saber Expert"].CFrame
-					* CFrame.new(0, 25, 0),
-				350
-			)
+			Tween( ReplicatedStorage.FortBuilderReplicatedSpawnPositionsFolder["Saber Expert"].CFrame * CFrame.new(0, 25, 0), 350 )
 		end
 	end
 end
 
 local function DoBartiloQuest()
-	LogChange("bartilo", "bartilo: checking progress")
+    LogChange("bartilo", "bartilo: checking progress")
 	if not World.Sea2() then
-		LogChange("bartilo_travel", "bartilo: traveling to sea 2")
-		SetStatus("bartilo | traveling to sea 2")
+        LogChange("bartilo_travel", "bartilo: traveling to sea 2")
+        SetStatus("bartilo | traveling to sea 2")
 		while true do
 			CommF_:InvokeServer("TravelDressrosa")
 			task.wait(7.5)
@@ -2574,35 +2165,25 @@ local function DoBartiloQuest()
 	end
 	local data = CommF_:InvokeServer("BartiloQuestProgress", "Bartilo")
 	if CheckKilledBanit() == false then
-		LogChange("bartilo_stage", "bartilo: farming swan pirates")
-		SetStatus("bartilo | farming swan pirates")
+        LogChange("bartilo_stage", "bartilo: farming swan pirates")
+        SetStatus("bartilo | farming swan pirates")
 		repeat
 			if QuestController.CurrentQuestName ~= "BartiloQuest" then
 				CommF_:InvokeServer("StartQuest", "BartiloQuest", 1)
 			end
 			if workspace.Enemies:FindFirstChild("Swan Pirate") then
 				for _, v in workspace.Enemies:GetChildren() do
-					if
-						v.Name == "Swan Pirate"
-						and v:FindFirstChildOfClass("Humanoid")
-						and v.Humanoid.Health > 0
-						and v.PrimaryPart
-					then
+					if v.Name == "Swan Pirate" and v:FindFirstChildOfClass("Humanoid") and v.Humanoid.Health > 0 and v.PrimaryPart then
 						repeat
 							task.wait()
-							if
-								not v
-								or not v.PrimaryPart
-								or not v:FindFirstChildOfClass("Humanoid")
-								or v.Humanoid.Health <= 0
-							then
+							if not v or not v.PrimaryPart or not v:FindFirstChildOfClass("Humanoid") or v.Humanoid.Health <= 0 then
 								break
 							end
 							Tween(v.PrimaryPart.Position + Vector3.new(0, 20, 10), 350)
 							if LocalPlayer:DistanceFromCharacter(v.PrimaryPart.Position) <= 200 then
 								Tween(v.PrimaryPart.Position + Vector3.new(0, 20, 10), math.huge)
 								EquipWeapon()
-								BringMob(v.Name, v)
+								BringMob(v.Name)
 								Attack()
 							end
 						until not v or not v.PrimaryPart or v.Humanoid.Health <= 0
@@ -2613,8 +2194,8 @@ local function DoBartiloQuest()
 			end
 		until CheckKilledBanit()
 	elseif data == 1 then
-		LogChange("bartilo_stage", "bartilo: defeating jeremy")
-		SetStatus("bartilo | defeating jeremy")
+        LogChange("bartilo_stage", "bartilo: defeating jeremy")
+        SetStatus("bartilo | defeating jeremy")
 		if CheckMonster("Jeremy") then
 			KillMonster("Jeremy")
 		else
@@ -2622,72 +2203,14 @@ local function DoBartiloQuest()
 		end
 	elseif data == 2 then
 		for i = 1, 8 do
-			LogChange("bartilo_plate", "bartilo: activating plate " .. tostring(i) .. "/8")
-			SetStatus("bartilo | activating plate " .. tostring(i) .. "/8")
+            LogChange("bartilo_plate", "bartilo: activating plate " .. tostring(i) .. "/8")
+            SetStatus("bartilo | activating plate " .. tostring(i) .. "/8")
 			firetouchinterest(workspace.Map.Dressrosa.BartiloPlates["Plate" .. i], Character.PrimaryPart, 0)
 			task.wait(0.1)
 			firetouchinterest(workspace.Map.Dressrosa.BartiloPlates["Plate" .. i], Character.PrimaryPart, 1)
 		end
 	end
 end
-
-local function _GoToMobSpawn(mobName, isFound)
-	local folders = {}
-	local f1 = ReplicatedStorage:FindFirstChild("FortBuilderReplicatedSpawnPositionsFolder")
-	local f2 = workspace:FindFirstChild("_WorldOrigin") and workspace._WorldOrigin:FindFirstChild("EnemySpawns")
-	if f1 then
-		table.insert(folders, f1)
-	end
-	if f2 then
-		table.insert(folders, f2)
-	end
-
-	-- Gom mọi điểm spawn khớp tên quái, từ cả hai nơi
-	local spawns = {}
-	for _, folder in folders do
-		for _, sp in folder:GetChildren() do
-			if not sp.Name:find("Boss") and sp.Name:find(mobName, 1, true) then
-				table.insert(spawns, sp)
-			end
-		end
-	end
-
-	if #spawns == 0 then
-		warn("[farm] không có điểm spawn nào cho: " .. tostring(mobName))
-		task.wait(1)
-		return false
-	end
-
-	-- Ưu tiên điểm gần nhất
-	table.sort(spawns, function(a, b)
-		return LocalPlayer:DistanceFromCharacter(a:GetPivot().Position)
-			< LocalPlayer:DistanceFromCharacter(b:GetPivot().Position)
-	end)
-
-	for _, sp in spawns do
-		local target = sp:GetPivot().Position + Vector3.new(0, 25, 0)
-		Tween(target, 350)
-
-		-- Bay tới nơi (tối đa 45 giây)
-		local t0 = tick()
-		repeat
-			task.wait(0.1)
-		until isFound() or LocalPlayer:DistanceFromCharacter(target) <= 30 or (tick() - t0) >= 45
-
-		-- Đứng chờ quái spawn (tối đa 8 giây), hết thì sang điểm kế tiếp
-		local t1 = tick()
-		while not isFound() and (tick() - t1) < 8 do
-			task.wait(0.25)
-		end
-
-		if isFound() then
-			pcall(StopTween)
-			return true
-		end
-	end
-	return false
-end
-
 local function CheckDataLevel()
 	local lv = LocalPlayer.Data.Level.Value
 	if lv < 10 then
@@ -2700,23 +2223,20 @@ local function CheckDataLevel()
 		return 4
 	end
 end
+
+local startKillThisNPC
 local function FarmLevelLogic()
 	local levelData = CheckDataLevel()
-	LogChange("farm_band", "farm: level band " .. tostring(levelData))
+    LogChange("farm_band", "farm: level band " .. tostring(levelData))
 	if levelData == 2 then
-		LogChange("farm_target", "farm: targeting shanda")
-		SetStatus("farm | targeting shanda | lv " .. tostring(LocalPlayer.Data.Level.Value))
+        LogChange("farm_target", "farm: targeting shanda")
+        SetStatus("farm | targeting shanda | lv " .. tostring(LocalPlayer.Data.Level.Value))
 		local foundMob = false
-		for _, v in { workspace.Enemies, ReplicatedStorage } do
+		for _, v in {workspace.Enemies, ReplicatedStorage} do
 			for _, v2 in v:GetChildren() do
 				if v2:IsA("Model") then
 					local hrp = v2:FindFirstChild("HumanoidRootPart") or v2.PrimaryPart
-					if
-						v2.Name == "Shanda"
-						and hrp
-						and v2:FindFirstChildOfClass("Humanoid")
-						and v2:FindFirstChildOfClass("Humanoid").Health > 0
-					then
+					if v2.Name == "Shanda" and hrp and v2:FindFirstChildOfClass("Humanoid") and v2:FindFirstChildOfClass("Humanoid").Health > 0 then
 						foundMob = true
 						repeat
 							task.wait()
@@ -2727,7 +2247,7 @@ local function FarmLevelLogic()
 								end
 								Tween(hrp.Position + Vector3.new(0, 20, 5), math.huge)
 								if LocalPlayer:DistanceFromCharacter(hrp.Position) <= 40 then
-									BringMob(v2.Name, v2)
+									BringMob(v2.Name)
 									EquipWeapon()
 									Attack()
 								end
@@ -2753,19 +2273,14 @@ local function FarmLevelLogic()
 			end
 		end
 	elseif levelData == 3 then
-		LogChange("farm_target", "farm: targeting god's guard")
-		SetStatus("farm | targeting god's guard | lv " .. tostring(LocalPlayer.Data.Level.Value))
+        LogChange("farm_target", "farm: targeting god's guard")
+        SetStatus("farm | targeting god's guard | lv " .. tostring(LocalPlayer.Data.Level.Value))
 		local foundMob = false
-		for _, v in { workspace.Enemies, ReplicatedStorage } do
+		for _, v in {workspace.Enemies, ReplicatedStorage} do
 			for _, v2 in v:GetChildren() do
 				if v2:IsA("Model") then
 					local hrp = v2:FindFirstChild("HumanoidRootPart") or v2.PrimaryPart
-					if
-						v2.Name == "God's Guard"
-						and hrp
-						and v2:FindFirstChildOfClass("Humanoid")
-						and v2:FindFirstChildOfClass("Humanoid").Health > 0
-					then
+					if v2.Name == "God's Guard" and hrp and v2:FindFirstChildOfClass("Humanoid") and v2:FindFirstChildOfClass("Humanoid").Health > 0 then
 						foundMob = true
 						repeat
 							task.wait()
@@ -2776,7 +2291,7 @@ local function FarmLevelLogic()
 								end
 								Tween(hrp.Position + Vector3.new(0, 25, 5), math.huge)
 								if LocalPlayer:DistanceFromCharacter(hrp.Position) <= 40 then
-									BringMob(v2.Name, v2)
+									BringMob(v2.Name)
 									EquipWeapon()
 									Attack()
 								end
@@ -2806,34 +2321,16 @@ local function FarmLevelLogic()
 			end
 		end
 	elseif levelData == 4 or levelData == 1 then
-		if GetMonsterName() ~= "" then
-			LogChange("farm_target", "farm: targeting quest mob")
-			SetStatus("farm | targeting quest mob | lv " .. tostring(LocalPlayer.Data.Level.Value))
-			local targeted = false
-			for _, v2 in { workspace.Enemies, ReplicatedStorage } do
+		if GetMonsterName() then
+            LogChange("farm_target", "farm: targeting quest mob")
+            SetStatus("farm | targeting quest mob | lv " .. tostring(LocalPlayer.Data.Level.Value))
+			for _, v2 in {workspace.Enemies, ReplicatedStorage} do
 				for _, v in v2:GetChildren() do
-					if
-						v.Name == GetMonsterName()
-						and v.PrimaryPart
-						and IsAlive(v)
-						and (SkipMobs[v] or 0) <= tick()
-					then
-						targeted = true
-						startKillThisNPC = tick()
-						-- edit
-						local lastHp, lastHpChange = math.huge, tick()
+					if v.Name == GetMonsterName() and v.PrimaryPart and v:FindFirstChildOfClass("Humanoid") and v:FindFirstChildOfClass("Humanoid").Health > 0 then
+						local startKillThisNPC = tick()
 						repeat
 							task.wait()
 							TakeQuest()
-							local attacked = false
-							-- edit
-							local hum = v:FindFirstChildOfClass("Humanoid")
-							if hum then
-								if hum.Health < lastHp then
-									lastHp, lastHpChange = hum.Health, tick()
-								end
-							end
-
 							local t = Tween(v:GetPivot().Position + Vector3.new(0, 20, 5), 350)
 							if LocalPlayer:DistanceFromCharacter(v:GetPivot().Position) <= 160 then
 								if t then
@@ -2841,75 +2338,57 @@ local function FarmLevelLogic()
 								end
 								Tween(v:GetPivot().Position + Vector3.new(0, 20, 5), math.huge)
 								if LocalPlayer:DistanceFromCharacter(v:GetPivot().Position) <= 40 then
-									BringMob(v.Name, v)
+									BringMob(v.Name)
 									EquipWeapon()
 									Attack()
-									attacked = true
 								end
 							end
-
-							-- chỉ tính thời gian "không mất máu" khi đã tới nơi và đang đánh,
-							-- không tính thời gian bay tới mob (bay xa có thể mất > 4s)
-							if not attacked then
-								lastHpChange = tick()
-							end
-							if tick() - lastHpChange >= 4 then
-								-- bỏ qua tạm 10s thay vì loại vĩnh viễn, để không bị treo khi hết mob
-								SkipMobs[v] = tick() + 10
-								break
-							end
-						until not IsAlive(v)
+						until not v
+							or not v.PrimaryPart
+							or not v:FindFirstChildOfClass("Humanoid")
+							or v:FindFirstChildOfClass("Humanoid").Health <= 0
 							or v.Name ~= GetMonsterName()
-							or (tick() - startKillThisNPC) >= 30
-						if not IsAlive(v) then
-							DeadMobs[v] = true
-						end
+							or (tick() - startKillThisNPC) >= 90
+						pcall(function()
+							v:Destroy()
+						end)
 						if not CheckMonster(GetMonsterName()) then
 							break
 						end
 					end
 				end
 			end
-			if not targeted then
-				task.wait(0.1) -- không có mob hợp lệ: nhường frame, tránh vòng lặp trống
-			end
 		else
-			LogChange("farm_target", "farm: waiting for quest mob")
-			SetStatus("farm | waiting for quest mob | lv " .. tostring(LocalPlayer.Data.Level.Value))
+            LogChange("farm_target", "farm: waiting for quest mob")
+            SetStatus("farm | waiting for quest mob | lv " .. tostring(LocalPlayer.Data.Level.Value))
 			TakeQuest()
-
-			local questMob = QuestController.CurrentQuest
-			if questMob == "" then
-				task.wait(0.25)
-				return
+			for _, v in {ReplicatedStorage.FortBuilderReplicatedSpawnPositionsFolder, workspace._WorldOrigin.EnemySpawns} do
+				for _, v2 in v:GetChildren() do
+					if not v2.Name:find("Boss") and QuestController.CurrentQuest == v2.Name then
+						repeat task.wait()
+							Tween(v2:GetPivot().Position + Vector3.new(0, 25, 0), 350)
+						until GetMonsterName()
+						break
+					end
+				end
 			end
-			-- for _, v in {ReplicatedStorage.FortBuilderReplicatedSpawnPositionsFolder, workspace._WorldOrigin.EnemySpawns} do
-			-- 	for _, v2 in v:GetChildren() do
-			-- 		if not v2.Name:find("Boss") and QuestController.CurrentQuest == v2.Name then
-			-- 			repeat task.wait()
-			-- 				Tween(v2:GetPivot().Position + Vector3.new(0, 25, 0), 350)
-			-- 			until GetMonsterName()
-			-- 			break
-			-- 		end
-			-- 	end
-			-- end
 			task.wait(0.25)
 		end
 	end
 end
 
-local boneNPCs = {
+boneNPCs = {
 	"Reborn Skeleton",
 	"Living Zombie",
 	"Demonic Soul",
 	"Posessed Mummy",
 }
 local function FarmBoneLogic()
-	LogChange("bone_farm", "bone: searching for mobs")
+    LogChange("bone_farm", "bone: searching for mobs")
 	local mob = nil
 	local min = math.huge
 	for _, v in workspace.Enemies:GetChildren() do
-		if v.PrimaryPart and v:FindFirstChildOfClass("Humanoid") and IsAlive(v) and table.find(boneNPCs, v.Name) then
+		if v.PrimaryPart and v:FindFirstChildOfClass("Humanoid") and v.Humanoid.Health > 0 and table.find(boneNPCs, v.Name) then
 			local dist = LocalPlayer:DistanceFromCharacter(v.PrimaryPart.Position)
 			if dist < min then
 				min = dist
@@ -2917,9 +2396,9 @@ local function FarmBoneLogic()
 			end
 		end
 	end
-	if mob and mob.PrimaryPart and IsAlive(mob) then
-		LogChange("bone_target", "bone: farming " .. string.lower(mob.Name))
-		SetStatus("bone farm | " .. string.lower(mob.Name))
+	if mob and mob.PrimaryPart and mob:FindFirstChildOfClass("Humanoid") and mob:FindFirstChildOfClass("Humanoid").Health > 0 then
+        LogChange("bone_target", "bone: farming " .. string.lower(mob.Name))
+        SetStatus("bone farm | " .. string.lower(mob.Name))
 		TakeQuestBone(mob.Name)
 		startKillThisNPC = tick()
 		repeat
@@ -2928,28 +2407,28 @@ local function FarmBoneLogic()
 			if LocalPlayer:DistanceFromCharacter(mob.PrimaryPart.Position) <= 210 then
 				Tween(mob.PrimaryPart.CFrame * CFrame.new(0, 15, 5), math.huge)
 				if LocalPlayer:DistanceFromCharacter(mob.PrimaryPart.Position) <= 30 then
-					BringMob(mob.Name, mob)
+					BringMob(mob.Name)
 					EquipWeapon()
 					Attack()
 				end
 			end
-		until not mob or not mob.PrimaryPart or not IsAlive(mob) or (tick() - startKillThisNPC) >= 30
+		until not mob or not mob.PrimaryPart or not mob:FindFirstChildOfClass("Humanoid") or mob.Humanoid.Health <= 0 or (tick() - startKillThisNPC) >= 90
 	else
-		LogChange("bone_target", "bone: waiting for spawn")
-		SetStatus("bone farm | waiting for spawn")
+        LogChange("bone_target", "bone: waiting for spawn")
+        SetStatus("bone farm | waiting for spawn")
 		Tween(CFrame.new(-9515, 164, 5786), 350).Completed:Wait()
 	end
 end
 
 local function FarmKataLogic()
-	LogChange("cake_farm", "cake: checking prince")
+    LogChange("cake_farm", "cake: checking prince")
 	Travel.Sea3()
 	if LocalPlayer:DistanceFromCharacter(Vector3.new(-2132, 70, -12319)) >= 1200 and not GetCakePrince() then
 		Tween(CFrame.new(-2251, 146, -12196), 350).Completed:Wait()
 	end
 	if GetCakePrince() then
-		LogChange("cake_target", "cake: fighting cake prince")
-		SetStatus("cake farm | fighting cake prince")
+        LogChange("cake_target", "cake: fighting cake prince")
+        SetStatus("cake farm | fighting cake prince")
 		local Target = GetCakePrince()
 		repeat
 			if LocalPlayer:DistanceFromCharacter(Target.PrimaryPart.CFrame.Position) >= 1200 and GetCakePrince() then
@@ -2971,7 +2450,7 @@ local function FarmKataLogic()
 		local mob = nil
 		local min = math.huge
 		for _, v in workspace.Enemies:GetChildren() do
-			if v:FindFirstChild("HumanoidRootPart") and IsAlive(mob) then
+			if v:FindFirstChild("HumanoidRootPart") and v:FindFirstChild("Humanoid") and v.Humanoid.Health > 0 then
 				local dist = LocalPlayer:DistanceFromCharacter(v.HumanoidRootPart.Position)
 				if dist < min then
 					min = dist
@@ -2979,9 +2458,9 @@ local function FarmKataLogic()
 				end
 			end
 		end
-		if mob and table.find(MobsCakePrince, mob.Name) and IsAlive(mob) then
-			LogChange("cake_target", "cake: farming " .. string.lower(mob.Name))
-			SetStatus("cake farm | " .. string.lower(mob.Name))
+		if mob and table.find(MobsCakePrince, mob.Name) and mob:FindFirstChild("Humanoid") and mob:FindFirstChild("HumanoidRootPart") and mob.Humanoid.Health > 0 then
+            LogChange("cake_target", "cake: farming " .. string.lower(mob.Name))
+            SetStatus("cake farm | " .. string.lower(mob.Name))
 			TakeQuestCake(mob.Name)
 			startKillThisNPC = tick()
 			repeat
@@ -2990,74 +2469,62 @@ local function FarmKataLogic()
 				if LocalPlayer:DistanceFromCharacter(mob.HumanoidRootPart.Position) <= 200 then
 					Tween(mob.HumanoidRootPart.CFrame * CFrame.new(0, 15, 0), math.huge)
 					if LocalPlayer:DistanceFromCharacter(mob.HumanoidRootPart.Position) <= 40 then
-						BringMob(mob.Name, mob)
+						BringMob(mob.Name)
 						EquipWeapon()
 						Attack()
 					end
 				end
-			until not IsAlive(mob)
-				-- or not mob:FindFirstChild("Humanoid")
-				-- or mob.Humanoid.Health <= 0
-				-- or not mob:FindFirstChild("HumanoidRootPart")
-				or (tick() - startKillThisNPC) >= 30
+			until not mob
+				or not mob:FindFirstChild("Humanoid")
+				or mob.Humanoid.Health <= 0
+				or not mob:FindFirstChild("HumanoidRootPart")
+				or (tick() - startKillThisNPC) >= 90
 		end
 	end
 end
 
 local function GetCDKLogic()
-	LogChange("cdk", "cdk: checking progress")
+    LogChange("cdk", "cdk: checking progress")
 	Travel.Sea3()
 	if CommF_:InvokeServer("CDKQuest", "OpenDoor") == "can" then
 		CommF_:InvokeServer("CDKQuest", "OpenDoor", true)
 	end
 	local q = CommF_:InvokeServer("CDKQuest", "Progress")
-	LogChange("cdk_progress", "cdk: evil " .. tostring(q.Evil) .. " / good " .. tostring(q.Good))
+    LogChange("cdk_progress", "cdk: evil " .. tostring(q.Evil) .. " / good " .. tostring(q.Good))
 	if q.Evil == 0 or q.Evil == -3 then
-		LogChange("cdk_stage", "cdk: evil trial - mythological pirate")
-		SetStatus("cdk | evil trial - mythological pirate")
+        LogChange("cdk_stage", "cdk: evil trial - mythological pirate")
+        SetStatus("cdk | evil trial - mythological pirate")
 		CommF_:InvokeServer("CDKQuest", "StartTrial", "Evil")
 		if workspace.Enemies:FindFirstChild("Mythological Pirate") then
 			repeat
 				task.wait()
-				Tween(
-					workspace.Enemies:FindFirstChild("Mythological Pirate").HumanoidRootPart.CFrame
-						* CFrame.new(5, 0, 0),
-					350
-				)
-			until CommF_:InvokeServer("CDKQuest", "Progress").Evil ~= -3 and GetMaterial("Alucard Fragment") == 1
+				Tween( workspace.Enemies:FindFirstChild("Mythological Pirate").HumanoidRootPart.CFrame * CFrame.new(5, 0, 0), 350 )
+			until CommF_:InvokeServer("CDKQuest", "Progress").Evil ~= -3
+				and GetMaterial("Alucard Fragment") == 1
 		else
 			Tween(Vector3.new(-13239, 520, -6813), 350).Completed:Wait()
 		end
 	elseif q.Evil == 1 or q.Evil == -4 then
-		LogChange("cdk_stage", "cdk: evil trial - haze mobs")
-		SetStatus("cdk | evil trial - haze mobs")
+        LogChange("cdk_stage", "cdk: evil trial - haze mobs")
+        SetStatus("cdk | evil trial - haze mobs")
 		CommF_:InvokeServer("CDKQuest", "StartTrial", "Evil")
 		if LocalPlayer:FindFirstChild("QuestHaze") then
 			for _, v in LocalPlayer.QuestHaze:GetChildren() do
 				if v.Value > 0 then
-					LogChange("cdk_haze_target", "cdk: clearing " .. string.lower(v.Name) .. " " .. tostring(v.Value))
-					SetStatus("cdk | clearing " .. string.lower(v.Name))
+                    LogChange("cdk_haze_target", "cdk: clearing " .. string.lower(v.Name) .. " " .. tostring(v.Value))
+                    SetStatus("cdk | clearing " .. string.lower(v.Name))
 					repeat
 						task.wait()
-						if
-							LocalPlayer:DistanceFromCharacter(
-								ReplicatedStorage.FortBuilderReplicatedSpawnPositionsFolder[v.Name].CFrame.Position
-							) >= 600
-						then
+						if LocalPlayer:DistanceFromCharacter( ReplicatedStorage.FortBuilderReplicatedSpawnPositionsFolder[v.Name].CFrame.Position ) >= 600 then
 							Tween(ReplicatedStorage.FortBuilderReplicatedSpawnPositionsFolder[v.Name].CFrame, 350).Completed:Wait()
 						end
 						for _, v2 in workspace.Enemies:GetChildren() do
-							if
-								v2.Name == v.Name
-								and v2:FindFirstChild("HumanoidRootPart")
-								and v2:FindFirstChild("Humanoid")
-								and v2.Humanoid.Health > 0
-							then
+							if v2.Name == v.Name and v2:FindFirstChild("HumanoidRootPart") and v2:FindFirstChild("Humanoid") and v2.Humanoid.Health > 0 then
 								repeat
 									task.wait()
 									Tween(v2.HumanoidRootPart.Position + Vector3.new(0, 25, 10), 350)
 									if LocalPlayer:DistanceFromCharacter(v2.HumanoidRootPart.Position) <= 40 then
-										BringMob(v2.Name, v2)
+										BringMob(v2.Name)
 										EquipWeapon()
 										Attack()
 									end
@@ -3070,13 +2537,11 @@ local function GetCDKLogic()
 			end
 		end
 	elseif q.Evil == 2 or q.Evil == -5 then
-		LogChange("cdk_stage", "cdk: evil trial - hell dimension")
-		SetStatus("cdk | evil trial - hell dimension")
+        LogChange("cdk_stage", "cdk: evil trial - hell dimension")
+        SetStatus("cdk | evil trial - hell dimension")
 		CommF_:InvokeServer("CDKQuest", "StartTrial", "Evil")
 		if workspace.Enemies:FindFirstChild("Soul Reaper") or workspace.Map:FindFirstChild("HellDimension") then
-			if
-				workspace.Enemies:FindFirstChild("Soul Reaper") and not workspace.Map:FindFirstChild("HellDimension")
-			then
+			if workspace.Enemies:FindFirstChild("Soul Reaper") and not workspace.Map:FindFirstChild("HellDimension") then
 				repeat
 					Tween(workspace.Enemies:FindFirstChild("Soul Reaper").HumanoidRootPart.CFrame, 350).Completed:Wait()
 					task.wait()
@@ -3087,27 +2552,22 @@ local function GetCDKLogic()
 			end
 			task.wait(1)
 			for i = 1, 3 do
-				LogChange("cdk_torch", "cdk: lighting hell torch " .. tostring(i) .. "/3")
-				SetStatus("cdk | lighting hell torch " .. tostring(i) .. "/3")
+                LogChange("cdk_torch", "cdk: lighting hell torch " .. tostring(i) .. "/3")
+                SetStatus("cdk | lighting hell torch " .. tostring(i) .. "/3")
 				Tween(workspace.Map.HellDimension["Torch" .. i].CFrame, 350).Completed:Wait()
 				fireproximityprompt(workspace.Map.HellDimension["Torch" .. i].ProximityPrompt)
 				repeat
 					task.wait()
 				until #workspace.Enemies:GetChildren() > 0
 				for _, v in workspace.Enemies:GetChildren() do
-					if
-						LocalPlayer:DistanceFromCharacter(v.HumanoidRootPart.CFrame.Position) <= 300
-						and v.HumanoidRootPart
-						and v.Humanoid
-						and v.Humanoid.Health > 0
-					then
+					if LocalPlayer:DistanceFromCharacter(v.HumanoidRootPart.CFrame.Position) <= 300 and v.HumanoidRootPart and v.Humanoid and v.Humanoid.Health > 0 then
 						repeat
 							task.wait()
 							Tween(v.HumanoidRootPart.CFrame * CFrame.new(0, 25, 10), 350)
 							if LocalPlayer:DistanceFromCharacter(v.HumanoidRootPart.Position) <= 210 then
 								Tween(v.HumanoidRootPart.CFrame * CFrame.new(0, 25, 10), math.huge)
 								if LocalPlayer:DistanceFromCharacter(v.HumanoidRootPart.Position) <= 40 then
-									BringMob(v.Name, v)
+									BringMob(v.Name)
 									EquipWeapon()
 									Attack()
 								end
@@ -3120,7 +2580,7 @@ local function GetCDKLogic()
 				end
 			end
 		else
-			local boneNPCs = {
+			boneNPCs = {
 				"Reborn Skeleton",
 				"Living Zombie",
 				"Demonic Soul",
@@ -3131,12 +2591,7 @@ local function GetCDKLogic()
 				local mob = nil
 				local min = math.huge
 				for _, v in workspace.Enemies:GetChildren() do
-					if
-						v:FindFirstChild("HumanoidRootPart")
-						and v:FindFirstChild("Humanoid")
-						and v.Humanoid.Health > 0
-						and table.find(boneNPCs, v.Name)
-					then
+					if v:FindFirstChild("HumanoidRootPart") and v:FindFirstChild("Humanoid") and v.Humanoid.Health > 0 and table.find(boneNPCs, v.Name) then
 						local dist = LocalPlayer:DistanceFromCharacter(v.HumanoidRootPart.Position)
 						if dist < min then
 							min = dist
@@ -3151,7 +2606,7 @@ local function GetCDKLogic()
 						if LocalPlayer:DistanceFromCharacter(mob.HumanoidRootPart.Position) <= 210 then
 							Tween(mob.HumanoidRootPart.CFrame * CFrame.new(0, 15, 5), math.huge)
 							if LocalPlayer:DistanceFromCharacter(mob.HumanoidRootPart.Position) <= 30 then
-								BringMob(mob.Name, mob)
+								BringMob(mob.Name)
 								EquipWeapon()
 								Attack()
 							end
@@ -3173,10 +2628,10 @@ local function GetCDKLogic()
 			end
 		end
 	elseif q.Good == 0 or q.Good == -3 then
-		LogChange("cdk_stage", "cdk: good trial - finding boats")
-		SetStatus("cdk | good trial - finding boats")
+        LogChange("cdk_stage", "cdk: good trial - finding boats")
+        SetStatus("cdk | good trial - finding boats")
 		CommF_:InvokeServer("CDKQuest", "StartTrial", "Good")
-		for _, x in { CFrame.new(-9550, 21, 4690), CFrame.new(-6120, 16, -2250), CFrame.new(-9530, 7, -8370) } do
+		for _, x in {CFrame.new(-9550, 21, 4690), CFrame.new(-6120, 16, -2250), CFrame.new(-9530, 7, -8370)} do
 			repeat
 				LocalPlayer.Character.HumanoidRootPart.CFrame = x
 				task.wait()
@@ -3189,28 +2644,21 @@ local function GetCDKLogic()
 			end
 		end
 	elseif q.Good == 1 or q.Good == -4 then
-		LogChange("cdk_stage", "cdk: good trial - reaching objective")
-		SetStatus("cdk | good trial - reaching objective")
+        LogChange("cdk_stage", "cdk: good trial - reaching objective")
+        SetStatus("cdk | good trial - reaching objective")
 		CommF_:InvokeServer("CDKQuest", "StartTrial", "Good")
 		Tween(CFrame.new(6148.4116210938, 294.38687133789, -6741.1166992188), 350)
 	elseif q.Good == 2 or q.Good == -5 then
-		LogChange("cdk_stage", "cdk: good trial - heavenly dimension")
-		SetStatus("cdk | good trial - heavenly dimension")
+        LogChange("cdk_stage", "cdk: good trial - heavenly dimension")
+        SetStatus("cdk | good trial - heavenly dimension")
 		CommF_:InvokeServer("CDKQuest", "StartTrial", "Good")
-		if
-			workspace.Map:FindFirstChild("HeavenlyDimension") ~= nil
-			and workspace.Map:FindFirstChild("Heavenly Dimension")
-		then
+		if workspace.Map:FindFirstChild("HeavenlyDimension") ~= nil and workspace.Map:FindFirstChild("Heavenly Dimension") then
 			if workspace.Map.HeavenlyDimension.Exit.Color ~= Color3.fromRGB(0, 0, 0) then
-				firetouchinterest(
-					workspace.Map.HeavenlyDimension.Exit.Touchinterest,
-					LocalPlayer.Character.HumanoidRootPart,
-					0
-				)
+				firetouchinterest( workspace.Map.HeavenlyDimension.Exit.Touchinterest, LocalPlayer.Character.HumanoidRootPart, 0 )
 			else
 				for i = 1, 3 do
-					LogChange("cdk_heaven_torch", "cdk: lighting heaven torch " .. tostring(i) .. "/3")
-					SetStatus("cdk | lighting heaven torch " .. tostring(i) .. "/3")
+                    LogChange("cdk_heaven_torch", "cdk: lighting heaven torch " .. tostring(i) .. "/3")
+                    SetStatus("cdk | lighting heaven torch " .. tostring(i) .. "/3")
 					repeat
 						task.wait()
 						local e = workspace.Enemies:FindFirstChildWhichIsA("Model", true)
@@ -3342,7 +2790,7 @@ local function CheckMeleeMastery()
 	lastMeleeDataCheck = now
 
 	if not CheckedMelee then
-		LogChange("melee_data", "melee: checking data")
+        LogChange("melee_data", "melee: checking data")
 	end
 
 	local success = pcall(function()
@@ -3364,9 +2812,9 @@ local function CheckMeleeMastery()
 
 	if success then
 		CheckedMelee = true
-		LogChange("melee_data", "melee: data loaded")
-	else
-		LogChange("melee_data", "melee: data load failed")
+        LogChange("melee_data", "melee: data loaded")
+    else
+        LogChange("melee_data", "melee: data load failed")
 	end
 end
 
@@ -3445,7 +2893,7 @@ local function CheckYama()
 end
 
 local function MeleeKaitunLogic()
-	LogChange("melee_logic", "melee: checking styles")
+    LogChange("melee_logic", "melee: checking styles")
 	if Character then
 		local beli = LocalPlayer.Data.Beli.Value
 		if not CollectionService:HasTag(Character, "Buso") and (beli >= 25000) then
@@ -3463,22 +2911,19 @@ local function MeleeKaitunLogic()
 	if not CheckedMelee then
 		CheckMeleeMastery()
 	end
-	for _, v in { "BlackLeg", "Electro", "FishmanKarate" } do
+	for _, v in {"BlackLeg", "Electro", "FishmanKarate"} do
 		local realName = v:gsub("(%l)(%u)", "%1 %2")
 
-		if (MeleeData[v] or 0) < 400 then
-			LogChange(
-				"melee_progress",
-				"melee: " .. string.lower(realName) .. " " .. tostring(MeleeData[v] or 0) .. "/400"
-			)
+			if (MeleeData[v] or 0) < 400 then
+            LogChange("melee_progress", "melee: " .. string.lower(realName) .. " " .. tostring(MeleeData[v] or 0) .. "/400")
 
 			if (MeleeData[v] or 0) == 0 and LocalPlayer.Data.Beli.Value < MeleePrices[v].Price.Beli then
-				LogChange("melee_wait", "melee: need beli for " .. string.lower(realName))
+                LogChange("melee_wait", "melee: need beli for " .. string.lower(realName))
 
 				return
 			end
 			if not HasItem(realName) then
-				LogChange("melee_action", "melee: getting " .. string.lower(realName))
+                LogChange("melee_action", "melee: getting " .. string.lower(realName))
 				if not TweenToMeleeBuyer(v) then
 					return
 				end
@@ -3490,7 +2935,7 @@ local function MeleeKaitunLogic()
 	end
 
 	if not World.Sea1() then
-		for _, v in { "DragonClaw", "Superhuman", "DeathStep", "SharkmanKarate" } do
+		for _, v in {"DragonClaw", "Superhuman", "DeathStep", "SharkmanKarate"} do
 			local realName = v:gsub("(%l)(%u)", "%1 %2")
 			if (MeleeData[v] or 0) < 400 then
 				local hasEnoughEco = (
@@ -3501,7 +2946,7 @@ local function MeleeKaitunLogic()
 						or (LocalPlayer.Data.Fragments.Value >= MeleePrices[v].Price.Fragments)
 					)
 				if (MeleeData[v] or 0) == 0 and hasEnoughEco then
-					LogChange("melee_action", "melee: unlocking " .. string.lower(realName))
+                    LogChange("melee_action", "melee: unlocking " .. string.lower(realName))
 					if v ~= "DragonClaw" and v ~= "Superhuman" then
 						GetMeleeLogics[v]()
 						return true
@@ -3513,18 +2958,13 @@ local function MeleeKaitunLogic()
 							CommF_:InvokeServer("BlackbeardReward", "DragonClaw", "2")
 						end
 					end
-				elseif
-					(MeleeData[v] or 0) == 0
-					and (MeleePrices[v].Price.Fragments and (LocalPlayer.Data.Fragments.Value < MeleePrices[v].Price.Fragments))
-					and CheckCanDungeon()
-				then
-					LogChange("melee_action", "melee: farming fragments")
+				elseif (MeleeData[v] or 0) == 0 and (MeleePrices[v].Price.Fragments and (LocalPlayer.Data.Fragments.Value < MeleePrices[v].Price.Fragments)) and CheckCanDungeon() then
+                    LogChange("melee_action", "melee: farming fragments")
 					if (not World.Sea1()) and LocalPlayer.Data.Level.Value >= 1250 then
 						AutoDungeon()
-						return true --edit
 					end
 				elseif (MeleeData[v] or 0) == 0 and not hasEnoughEco then
-					LogChange("melee_wait", "melee: waiting for " .. string.lower(realName) .. " resources")
+                    LogChange("melee_wait", "melee: waiting for " .. string.lower(realName) .. " resources")
 				elseif (MeleeData[v] or 0) > 0 and not HasItem(realName) then
 					if not TweenToMeleeBuyer(v) then
 						break
@@ -3538,7 +2978,7 @@ local function MeleeKaitunLogic()
 				return
 			end
 		end
-		for _, v in { "ElectricClaw", "DragonTalon", "Godhuman" } do
+		for _, v in {"ElectricClaw", "DragonTalon", "Godhuman"} do
 			local realName = v:gsub("(%l)(%u)", "%1 %2")
 			if (MeleeData[v] or 0) < 400 then
 				local hasEnoughEco = (
@@ -3549,7 +2989,7 @@ local function MeleeKaitunLogic()
 						or (LocalPlayer.Data.Fragments.Value >= MeleePrices[v].Price.Fragments)
 					)
 				if (MeleeData[v] or 0) == 0 and hasEnoughEco then
-					LogChange("melee_action", "melee: unlocking " .. string.lower(realName))
+                    LogChange("melee_action", "melee: unlocking " .. string.lower(realName))
 					if v == "Godhuman" then
 						print("godhuman...")
 						GetGodHuman()
@@ -3557,22 +2997,13 @@ local function MeleeKaitunLogic()
 						GetMeleeLogics[v]()
 					end
 					return true
-				elseif
-					(MeleeData[v] or 0) == 0
-					and (MeleePrices[v].Price.Fragments and (LocalPlayer.Data.Fragments.Value < MeleePrices[v].Price.Fragments))
-					and CheckCanDungeon()
-				then
+				elseif (MeleeData[v] or 0) == 0 and (MeleePrices[v].Price.Fragments and (LocalPlayer.Data.Fragments.Value < MeleePrices[v].Price.Fragments)) and CheckCanDungeon() then
 					if (not World.Sea1()) and LocalPlayer.Data.Level.Value >= 1250 then
 						AutoDungeon()
-						return true --edit
 					end
 				elseif (MeleeData[v] or 0) == 0 and not hasEnoughEco then
-					LogChange("melee_wait", "melee: waiting for " .. string.lower(realName) .. " resources")
-				elseif
-					(MeleeData[v] or 0) > 0
-					and not Character:FindFirstChild(realName)
-					and not LocalPlayer.Backpack:FindFirstChild(realName)
-				then
+                    LogChange("melee_wait", "melee: waiting for " .. string.lower(realName) .. " resources")
+				elseif (MeleeData[v] or 0) > 0 and not Character:FindFirstChild(realName) and not LocalPlayer.Backpack:FindFirstChild(realName) then
 					if not TweenToMeleeBuyer(v) then
 						break
 					end
@@ -3586,6 +3017,7 @@ local function MeleeKaitunLogic()
 	return
 end
 
+
 local function GetUseableFruit()
 	local data = IRS:GetItems(KEYS.QUANTITY)
 	for _, v in data do
@@ -3594,7 +3026,7 @@ local function GetUseableFruit()
 			return item.Index.StorageKey
 		end
 	end
-	return
+	return nil
 end
 
 CheckCanDungeon = function()
@@ -3603,13 +3035,10 @@ CheckCanDungeon = function()
 		return true
 	elseif GetUseableFruit() then
 		return true
-	elseif
-		LocalPlayer.Data.Beli.Value >= 100000
-		and ((type(res) == "number" and res == 1) or (type(res) == "string" and not res:find("wait")))
-	then
+	elseif LocalPlayer.Data.Beli.Value >= 100000 and ((type(res) == "number" and res == 1) or (type(res) == "string" and not res:find("wait"))) then
 		return true
 	end
-	return
+	return false
 end
 
 local RaidController = {
@@ -3631,42 +3060,27 @@ if World.Sea2() or World.Sea3() then
 	end
 end
 
--- check raid mob
-local function RaidMobAlive(m)
-	local hum = m and m.Parent and m:FindFirstChildOfClass("Humanoid")
-	return hum ~= nil and hum.Health > 0 and m:FindFirstChild("HumanoidRootPart") ~= nil
-end
-
-local function KillAura()
+local function _KillAura(distance)
 	for _, v in workspace.Enemies:GetChildren() do
-		local hrp = v:FindFirstChild("HumanoidRootPart")
-		local hum = v:FindFirstChildOfClass("Humanoid")
-		if hrp and hum and hum.Health > 0 and LocalPlayer:DistanceFromCharacter(hrp.Position) <= 1500 then
-			hum:ChangeState(15)
+		if v:FindFirstChild("HumanoidRootPart") and v:FindFirstChildOfClass("Humanoid") then
+			if LocalPlayer:DistanceFromCharacter(v.PrimaryPart.Position) <= distance then
+				v.Humanoid:ChangeState(15)
+			end
 		end
 	end
 end
 
 AutoDungeon = function()
-	LogChange("raid", "raid: preparing")
-	local res = CommF_:InvokeServer("RaidsNpc", "Select", "Light")
+    LogChange("raid", "raid: preparing")
+	local res = CommF_:InvokeServer("RaidsNpc", "Select", "Dark")
 	while not Character or not Character.PrimaryPart do
 		task.wait()
 	end
 	if not RaidController.isRaiding then
-		if
-			not (
-				LocalPlayer.Backpack:FindFirstChild("Special Microchip") or Character:FindFirstChild(
-					"Special Microchip"
-				)
-			)
-		then
-			LogChange("raid_stage", "raid: getting microchip")
-			SetStatus("raid | getting microchip")
-			if
-				LocalPlayer.Data.Beli.Value >= 100000
-				and ((type(res) == "number" and res == 1) or (type(res) == "string" and not res:find("wait")))
-			then
+		if not (LocalPlayer.Backpack:FindFirstChild("Special Microchip") or Character:FindFirstChild("Special Microchip")) then
+            LogChange("raid_stage", "raid: getting microchip")
+            SetStatus("raid | getting microchip")
+			if LocalPlayer.Data.Beli.Value >= 100000 and ((type(res) == "number" and res == 1) or (type(res) == "string" and not res:find("wait"))) then
 				CommF_:InvokeServer("RaidsNpc", "Select", "Dark")
 			else
 				PAUSE_AUTO_STORE = true
@@ -3677,82 +3091,66 @@ AutoDungeon = function()
 			end
 		end
 		if World.Sea2() then
-			LogChange("raid_stage", "raid: summoning at sea 2")
-			SetStatus("raid | summoning at sea 2")
-			local clickDetector = workspace.Map.CircleIsland:FindFirstChild("RaidSummon2").Button.Main.ClickDetector
+            LogChange("raid_stage", "raid: summoning at sea 2")
+            SetStatus("raid | summoning at sea 2")
+			local clickDetector = workspace.Map.CircleIsland.RaidSummon2:FindFirstChildWhichIsA("ClickDetector", true)
 			if clickDetector then
 				pcall(fireclickdetector, clickDetector)
 			end
 		elseif World.Sea3() then
-			LogChange("raid_stage", "raid: summoning at sea 3")
-			SetStatus("raid | summoning at sea 3")
+            LogChange("raid_stage", "raid: summoning at sea 3")
+            SetStatus("raid | summoning at sea 3")
 			Tween(Vector3.new(-5018, 315, -2828), 300).Completed:Wait()
 			task.wait(1)
-			-- local clickDetector = workspace.Map["Boat Castle"].RaidSummon2:FindFirstChildWhichIsA("ClickDetector", true)
-			local clickDetector = workspace.Map["Boat Castle"]:FindFirstChild("RaidSummon2").Button.Main.ClickDetector
+			local clickDetector = workspace.Map["Boat Castle"].RaidSummon2:FindFirstChildWhichIsA("ClickDetector", true)
 			if clickDetector then
 				pcall(fireclickdetector, clickDetector)
 			end
 		end
 		local startWait = tick()
-		LogChange("raid_state", "raid: waiting to join")
-		SetStatus("raid | waiting to join")
+        LogChange("raid_state", "raid: waiting to join")
+        SetStatus("raid | waiting to join")
 		repeat
 			SetStatus("raid | waiting to join")
 			StopTween()
 			task.wait(0.25)
 		until RaidController.isRaiding or (tick() - startWait) >= 30
-		LogChange("raid_state", RaidController.isRaiding and "raid: started" or "raid: join timed out")
-		SetStatus(RaidController.isRaiding and "raid | started" or "raid | join timed out")
+        LogChange("raid_state", RaidController.isRaiding and "raid: started" or "raid: join timed out")
+        SetStatus(RaidController.isRaiding and "raid | started" or "raid | join timed out")
 		task.wait(0.5)
 		while RaidController.isRaiding do
-			LogChange("raid_state", "raid: clearing island")
+            LogChange("raid_state", "raid: clearing island")
 			SetStatus("raid | clearing island")
 			for _, v in workspace.Enemies:GetChildren() do
-				if
-					v.PrimaryPart
-					and RaidMobAlive(v)
-					and LocalPlayer:DistanceFromCharacter(v.PrimaryPart.Position) <= 2000
-				then
-					local t0 = tick()
+				if v.PrimaryPart and v:FindFirstChildOfClass("Humanoid") and v:FindFirstChildOfClass("Humanoid").Health > 0 and LocalPlayer:DistanceFromCharacter(v.PrimaryPart.Position) <= 2000 then
 					repeat
 						task.wait()
 						pcall(sethiddenproperty, LocalPlayer, "SimulationRadius", math.huge)
 						pcall(function()
-							-- Tween(v.PrimaryPart.Position + Vector3.new(0, 28, 15), 350)
+							Tween(v.PrimaryPart.Position + Vector3.new(0, 28, 15), 350)
 							if LocalPlayer:DistanceFromCharacter(v.PrimaryPart.Position) <= 200 then
-								-- Tween(v.PrimaryPart.Position + Vector3.new(0, 28, 15), math.huge)
-								KillAura()
-								-- 3 sec
-								if tick() - t0 > 3 then
+								Tween(v.PrimaryPart.Position + Vector3.new(0, 28, 15), math.huge)
+								if LocalPlayer:DistanceFromCharacter(v.PrimaryPart.Position) <= 50 then
 									EquipWeapon()
 									Attack()
 								end
 							end
 						end)
-					until not RaidMobAlive(v) or (tick() - t0) >= 20
+					until not v
+						or not v.PrimaryPart
+						or not v:FindFirstChildOfClass("Humanoid")
+						or v:FindFirstChildOfClass("Humanoid").Health == 0
 					break
 				end
 			end
 			local found = false
 			for i = 5, 1, -1 do
 				for _, z in workspace["_WorldOrigin"].Locations:GetChildren() do
-					if
-						z.Name == ("Island " .. i)
-						and LocalPlayer:DistanceFromCharacter(
-								-- workspace["_WorldOrigin"].Locations["Island " .. i]:GetPivot().Position
-								z:GetPivot().Position
-							)
-							<= 6000
-					then
-						LogChange("raid_island", "raid: moving to island " .. tostring(i))
-						SetStatus("raid | moving to island " .. tostring(i))
+					if z.Name == ("Island " .. i) and LocalPlayer:DistanceFromCharacter( workspace["_WorldOrigin"].Locations["Island " .. i]:GetPivot().Position ) <= 6000 then
+                        LogChange("raid_island", "raid: moving to island " .. tostring(i))
+                        SetStatus("raid | moving to island " .. tostring(i))
 						found = true
-						Tween(
-							-- workspace["_WorldOrigin"].Locations["Island " .. i]:GetPivot() * CFrame.new(100, 70, 100),
-							z:GetPivot() * CFrame.new(100, 70, 100),
-							350
-						)
+						Tween( workspace["_WorldOrigin"].Locations["Island " .. i]:GetPivot() * CFrame.new(100, 70, 100), 350 )
 						task.wait(0.5)
 						break
 					end
@@ -3764,13 +3162,13 @@ AutoDungeon = function()
 			task.wait()
 		end
 	end
-	task.wait(5)
-	LogChange("raid_state", "raid: cycle ended")
+	 task.wait(5)
+    LogChange("raid_state", "raid: cycle ended")
 end
 
 local function GetYama()
-	LogChange("yama", "yama: unlocking")
-	SetStatus("yama | unlocking")
+    LogChange("yama", "yama: unlocking")
+    SetStatus("yama | unlocking")
 	repeat
 		fireclickdetector(workspace.Map.Waterfall.SealedKatana.Hitbox.ClickDetector)
 		task.wait(0.5)
@@ -3782,23 +3180,14 @@ local function _CheckTushita()
 end
 
 local function GetTushita()
-	LogChange("tushita", "tushita: checking progress")
+    LogChange("tushita", "tushita: checking progress")
 	if not workspace.Map.Turtle:FindFirstChild("TushitaGate") then
-		LogChange("tushita_stage", "tushita: defeating longma")
-		SetStatus("tushita | defeating longma")
+        LogChange("tushita_stage", "tushita: defeating longma")
+        SetStatus("tushita | defeating longma")
 		if CheckMonster("Longma") then
 			KillMonster("Longma")
 		end
-	elseif
-		(function()
-			for _, v in { workspace.Enemies, ReplicatedStorage } do
-				for _, v2 in v:GetChildren() do
-					if
-						v2:IsA("Model")
-						and v2:FindFirstChild("Humanoid")
-						and v2.Humanoid.Health > 0
-						and v2.Name:find("indra")
-					then
+	elseif (function() for _, v in {workspace.Enemies, ReplicatedStorage} do for _, v2 in v:GetChildren() do if v2:IsA("Model") and v2:FindFirstChild("Humanoid") and v2.Humanoid.Health > 0 and v2.Name:find("indra") then
 						return true
 					end
 				end
@@ -3807,14 +3196,14 @@ local function GetTushita()
 		end)()
 	then
 		if not Character:FindFirstChild("Holy Torch") and not LocalPlayer.Backpack:FindFirstChild("Holy Torch") then
-			LogChange("tushita_stage", "tushita: collecting holy torch")
-			SetStatus("tushita | collecting holy torch")
+            LogChange("tushita_stage", "tushita: collecting holy torch")
+            SetStatus("tushita | collecting holy torch")
 			Tween(workspace.Map.Waterfall.SecretRoom.Room.Door.Door.Hitbox.CFrame, 350).Completed:Wait()
 			task.wait(1)
 		else
 			for i = 1, 5, 1 do
-				LogChange("tushita_torch", "tushita: lighting torch " .. tostring(i) .. "/5")
-				SetStatus("tushita | lighting torch " .. tostring(i) .. "/5")
+                LogChange("tushita_torch", "tushita: lighting torch " .. tostring(i) .. "/5")
+                SetStatus("tushita | lighting torch " .. tostring(i) .. "/5")
 				EquipTool("Holy Torch")
 				Tween(workspace.Map.Turtle.QuestTorches["Torch" .. tostring(i)].Particles.Main.Enabled, 350).Completed:Wait()
 			end
@@ -3828,21 +3217,8 @@ local function _AutoChest()
 	local h = Character:FindFirstChild("Humanoid") or false
 	for i = 1, #m do
 		local v = m[i]
-		if
-			v:IsA("BasePart")
-			and v.Name:find("Chest")
-			and (v.Name:match("%d+") or v.Name:find("Frag"))
-			and v.CanTouch
-		then
-			if
-				(function()
-					for _, v in { Character, LocalPlayer.Backpack } do
-						for _, v2 in v:GetChildren() do
-							if
-								v2.Name == "God's Chalice"
-								or v2.Name == "Fist of Darkness"
-								or v2.Name == "Sweet Chalice"
-							then
+		if v:IsA("BasePart") and v.Name:find("Chest") and (v.Name:match("%d+") or v.Name:find("Frag")) and v.CanTouch then
+			if (function() for _, v in {Character, LocalPlayer.Backpack} do for _, v2 in v:GetChildren() do if v2.Name == "God's Chalice" or v2.Name == "Fist of Darkness" or v2.Name == "Sweet Chalice" then
 								return true
 							end
 						end
@@ -3906,46 +3282,7 @@ local function GetSwanKilled()
 end
 
 task.spawn(function()
-	for _, v in
-		{
-			"EASTEREXP",
-			"BANEXPLOIT",
-			"NOMOREHACKS",
-			"WildDares",
-			"BossBuild",
-			"GetPranked",
-			"EARN_FRUITS",
-			"Sub2UncleKizaru",
-			"FIGHT4FRUIT",
-			"kittgaming",
-			"TRIPLEABUSE",
-			"Sub2CaptainMaui",
-			"Sub2Fer999",
-			"Enyu_is_Pro",
-			"Magicbus",
-			"JCWK",
-			"Starcodeheo",
-			"Bluxxy",
-			"SUB2GAMERROBOT_EXP1",
-			"Sub2NoobMaster123",
-			"Sub2Daigrock",
-			"Axiore",
-			"TantaiGaming",
-			"StrawHatMaine",
-			"Sub2OfficialNoobie",
-			"TheGreatAce",
-			"SEATROLLIN",
-			"24NOADMIN",
-			"ADMIN_TROLL",
-			"NEWTROLL",
-			"SECRET_ADMIN",
-			"staffbattle",
-			"NOEXPLOIT",
-			"NOOB2ADMIN",
-			"CODESLIDE",
-			"fruitconcepts",
-		}
-	do
+	for _, v in {"EASTEREXP", "BANEXPLOIT", "NOMOREHACKS", "WildDares", "BossBuild", "GetPranked", "EARN_FRUITS", "Sub2UncleKizaru", "FIGHT4FRUIT", "kittgaming", "TRIPLEABUSE", "Sub2CaptainMaui", "Sub2Fer999", "Enyu_is_Pro", "Magicbus", "JCWK", "Starcodeheo", "Bluxxy", "SUB2GAMERROBOT_EXP1", "Sub2NoobMaster123", "Sub2Daigrock", "Axiore", "TantaiGaming", "StrawHatMaine", "Sub2OfficialNoobie", "TheGreatAce", "SEATROLLIN", "24NOADMIN", "ADMIN_TROLL", "NEWTROLL", "SECRET_ADMIN", "staffbattle", "NOEXPLOIT", "NOOB2ADMIN", "CODESLIDE", "fruitconcepts"} do
 		ReplicatedStorage.Remotes.Redeem:InvokeServer(v)
 	end
 end)
@@ -3956,10 +3293,10 @@ task.spawn(function()
 			local Melee = LocalPlayer.Data.Stats.Melee.Level.Value
 			local Defense = LocalPlayer.Data.Stats.Defense.Level.Value
 			local _Sword = LocalPlayer.Data.Stats.Sword.Level.Value
-			CommF_:InvokeServer("AddPoint", "Melee", LocalPlayer.Data.Level.Value * 2 - Melee)
-			CommF_:InvokeServer("AddPoint", "Defense", LocalPlayer.Data.Level.Value - Defense)
+			CommF_:InvokeServer("AddPoint","Melee",LocalPlayer.Data.Level.Value * 2 - Melee)
+			CommF_:InvokeServer("AddPoint","Defense",LocalPlayer.Data.Level.Value - Defense)
 			if Melee == MaxLevel and Defense == MaxLevel then
-				CommF_:InvokeServer("AddPoint", "Sword", LocalPlayer.Data.Level.Value * 3 - MaxLevel * 2)
+				CommF_:InvokeServer("AddPoint","Sword",LocalPlayer.Data.Level.Value * 3 - MaxLevel * 2)
 			end
 		end
 	end
@@ -3978,46 +3315,49 @@ task.spawn(function()
 	end
 end)
 
--- MAIN LOOP
-
+local function CheckSwordLevel()
+	local ok = 0
+	for i in {"Tushita", "Yama"} do
+		if CheckItem(i) then
+			LoadItem(i, "Sword")
+			for _, v in {LocalPlayer.Backpack, Character} do
+				if v.Name == i and v.ToolTip == "Sword" and v.Level.Value >= 350 then
+					ok = ok + 1
+					return ok
+				end
+			end
+		end
+	end
+	return 0
+end
+local function CheckHakiPad()
+					local haki = 0
+					for _, v in workspace.Map["Boat Castle"].Summoner:GetChildren() do
+						if v:IsA("Part") and v.Name == "Part" then
+							if v.Color ~= Color3.fromRGB(99,95,98) then
+								haki = haki + 1
+								return haki
+							end
+						end
+					end
+					return 0
+				end
 print("initialized")
 task.spawn(function()
-	print("main loop started")
+    print("main loop started")
 	while task.wait() do
 		if MeleeKaitunLogic() then
 			continue
 		end
-		if
-			Configs.CursedDualKatana
-			and (function()
-				local b = 0
-				for i in { "Tushita", "Yama" } do
-					if CheckItem(i) then
-						LoadItem(i, "Sword")
-						for _, v in { LocalPlayer.Backpack, Character } do
-							if v.Name == i and v.ToolTip == "Sword" and v.Level.Value >= 350 then
-								b = b + 1
-							end
-						end
-					end
-				end
-				return b
-			end)() == 2
+		if Configs.CursedDualKatana and CheckSwordLevel() == 2
 			and LocalPlayer.Data.Level.Value >= 2200
 		then
-			LogChange("main_mode", "mode: cursed dual katana")
+            LogChange("main_mode", "mode: cursed dual katana")
 			GetCDKLogic()
 		elseif Configs.Saber and LocalPlayer.Data.Level.Value >= 200 and not CheckItem("Saber") then
-			LogChange("main_mode", "mode: saber")
+            LogChange("main_mode", "mode: saber")
 			GetSaber()
-		elseif
-			World.Sea3()
-			and (
-				(HasItem("Sweet Chalice") or HasItem("Sweet Chalice"))
-				or (function()
-					for _, v in { workspace.Enemies, ReplicatedStorage } do
-						for _, v2 in v:GetChildren() do
-							if v2.Name:find("indra") or v2.Name:find("Dough King") then
+		elseif World.Sea3() and ( (HasItem("Sweet Chalice") or HasItem("Sweet Chalice")) or (function() for _, v in {workspace.Enemies, ReplicatedStorage} do for _, v2 in v:GetChildren() do if v2.Name:find("indra") or v2.Name:find("Dough King") then
 								return true
 							end
 						end
@@ -4026,12 +3366,8 @@ task.spawn(function()
 				end)()
 			)
 		then
-			LogChange("main_mode", "mode: farm indra / dough king")
-			if
-				(function()
-					for _, v in { workspace.Enemies, ReplicatedStorage } do
-						for _, v2 in v:GetChildren() do
-							if v2.Name:find("indra") or v2.Name:find("Dough King") then
+            LogChange("main_mode", "mode: farm indra / dough king")
+			if (function() for _, v in {workspace.Enemies, ReplicatedStorage} do for _, v2 in v:GetChildren() do if v2.Name:find("indra") or v2.Name:find("Dough King") then
 								return true
 							end
 						end
@@ -4039,12 +3375,9 @@ task.spawn(function()
 					return false
 				end)()
 			then
-				for _, v in { workspace.Enemies, ReplicatedStorage } do
+				for _, v in {workspace.Enemies, ReplicatedStorage} do
 					for _, v2 in v:GetChildren() do
-						if
-							(v2.Name:find("indra") or v2.Name:find("Dough King"))
-							and v2:FindFirstChildOfClass("Humanoid")
-						then
+						if (v2.Name:find("indra") or v2.Name:find("Dough King")) and v2:FindFirstChildOfClass("Humanoid") then
 							return KillMonster(v2.Name)
 						end
 					end
@@ -4055,24 +3388,11 @@ task.spawn(function()
 					pcall(FarmKataLogic)
 				end
 			elseif HasItem("God's Chalice") then
-				if
-					(function()
-						local b = 0
-						pcall(function()
-							for _, v in workspace.Map["Boat Castle"].Summoner:GetChildren() do
-								if v:IsA("Part") and v.Name == "Part" then
-									if v.Color ~= Color3.fromRGB(99, 95, 98) then
-										b = b + 1
-									end
-								end
-							end
-						end)
-						return b
-					end)() == 3
+				if CheckHakiPad() == 3
 				then
 					if not Character:FindFirstChild("God's Chalice") then
-						LogChange("chalice_stage", "chalice: summoning boss")
-						SetStatus("chalice | summoning boss")
+                        LogChange("chalice_stage", "chalice: summoning boss")
+                        SetStatus("chalice | summoning boss")
 						EquipTool("God's Chalice")
 					end
 					pcall(firetouchinterest, workspace.Map["Boat Castle"].Summoner.Detection, Character.PrimaryPart)
@@ -4085,38 +3405,21 @@ task.spawn(function()
 				end
 			end
 		elseif LocalPlayer.Data.Level.Value >= 850 and not CheckItem("Warrior Helmet") then
-			LogChange("main_mode", "mode: bartilo quest")
+            LogChange("main_mode", "mode: bartilo quest")
 			DoBartiloQuest()
-		elseif
-			Configs.RaceV3
-			and LocalPlayer.Data.Level.Value >= 850
-			and LocalPlayer.Data.Beli.Value >= 500000
-			and GetRaceGrade() == "V1"
-			and CheckItem("Warrior Helmet")
-		then
-			LogChange("main_mode", "mode: race v2")
+		elseif Configs.RaceV3 and LocalPlayer.Data.Level.Value >= 850 and LocalPlayer.Data.Beli.Value >= 500000 and GetRaceGrade() == "V1" and CheckItem("Warrior Helmet") then
+            LogChange("main_mode", "mode: race v2")
 			DoRaceV2()
-		elseif
-			Configs.RaceV3
-			and (LocalPlayer.Data.Level.Value >= 1000)
-			and (LocalPlayer.Data.Beli.Value >= 2000000)
-			and GetRaceGrade() == "V2"
-			and GetSwanKilled()
-		then
-			LogChange("main_mode", "mode: race v3")
+		elseif Configs.RaceV3 and (LocalPlayer.Data.Level.Value >= 1000) and (LocalPlayer.Data.Beli.Value >= 2000000) and GetRaceGrade() == "V2" and GetSwanKilled() then
+            LogChange("main_mode", "mode: race v3")
 			DoRaceV3()
-		elseif Configs.CursedDualKatana and World.Sea3() and not RaidController.isRaiding and GetElite() then
-			LogChange("main_mode", "mode: farm elite")
+		elseif Configs.CursedDualKatana and World.Sea3() and GetElite() then
+            LogChange("main_mode", "mode: farm elite")
 			pcall(function()
-				for _, v2 in { workspace.Enemies, ReplicatedStorage } do
+				for _, v2 in {workspace.Enemies, ReplicatedStorage} do
 					for _, v in v2:GetChildren() do
-						if
-							v:IsA("Model")
-							and v:GetAttribute("Level")
-							and v:FindFirstChild("Humanoid")
-							and v.Humanoid.Health > 0
-						then
-							if table.find({ "Tyrant of the Skies", "Diablo", "Urban", "Deandre" }, v.Name) then
+						if v:IsA("Model") and v:GetAttribute("Level") and v:FindFirstChild("Humanoid") and v.Humanoid.Health > 0 then
+							if table.find({"Tyrant of the Skies", "Diablo", "Urban", "Deandre"}, v.Name) then
 								if QuestController.CurrentQuest:find(v.Name) then
 									return KillMonster(v.Name)
 								else
@@ -4128,19 +3431,16 @@ task.spawn(function()
 				end
 				return
 			end)
-		elseif Configs.SkullGuitar and World.Sea3() and LocalPlayer.Data.Level.Value >= 2300 and GetSG() then
-			LogChange("main_mode", "mode: skull guitar")
+		elseif Configs.SkullGuitar and LocalPlayer.Data.Level.Value >= 2300 then
+            LogChange("main_mode", "mode: skull guitar")
+			GetSG()
 		elseif World.Sea3() and GetCastleRaid() and false then
 			SetStatus("farm castle raid")
 			if LocalPlayer:DistanceFromCharacter(Vector3.new(-5000, 350, -3035)) > 700 then
 				CommF_:InvokeServer("requestEntrance", Vector3.new(-5000, 350, -3035))
 			end
 			for _, v in workspace.Enemies:GetChildren() do
-				if
-					v.PrimaryPart
-					and v:FindFirstChild("Humanoid")
-					and LocalPlayer:DistanceFromCharacter(v.WorldPivot.Position) <= 700
-				then
+				if v.PrimaryPart and v:FindFirstChild("Humanoid") and LocalPlayer:DistanceFromCharacter(v.WorldPivot.Position) <= 700 then
 					repeat
 						task.wait()
 						EquipWeapon()
@@ -4162,34 +3462,32 @@ task.spawn(function()
 				until coreEnemy.Humanoid.Health <= 0
 			end
 		elseif Configs.CursedDualKatana and CheckYama() >= 30 and not CheckItem("Yama") then
-			LogChange("main_mode", "mode: get yama")
+            LogChange("main_mode", "mode: get yama")
 			SetStatus("yama | unlocking")
 			GetYama()
 		elseif Configs.CursedDualKatana and World.Sea3() and not CheckItem("Tushita") and CheckMonster("rip_indra") then
-			LogChange("main_mode", "mode: get tushita")
+            LogChange("main_mode", "mode: get tushita")
 
 			GetTushita()
 		elseif LocalPlayer.Data.Level.Value >= 700 and World.Sea1() then
-			LogChange("main_mode", "mode: unlock second sea")
+            LogChange("main_mode", "mode: unlock second sea")
 			UnlockSecondSea()
 		elseif LocalPlayer.Data.Level.Value >= 1500 and World.Sea2() then
-			LogChange("main_mode", "mode: unlock third sea")
+            LogChange("main_mode", "mode: unlock third sea")
 			UnlockThirdSea()
 		elseif World.Sea2() and CheckMonster("Darkbeard") then
 			KillMonster("Darkbeard")
 		else
-			LogChange("main_mode", "mode: farm level")
-			if not title.Text:find("^farm |") then
-				SetStatus("farm level | level " .. tostring(LocalPlayer.Data.Level.Value))
-			end
+            LogChange("main_mode", "mode: farm level")
+            if not title.Text:find("^farm |") then
+                SetStatus("farm level | level " .. tostring(LocalPlayer.Data.Level.Value))
+            end
 			if World.Sea2() then
 				if HasItem("Hidden Key") and not CheckItem("Rengoku") then
 					EquipTool("Hidden Key")
 					Tween(CFrame.new(6571, 298, -6967), 300).Completed:Wait()
 					task.wait(1)
-				elseif
-					HasItem("Library Key") and workspace.Map.IceCastle.Hall.LibraryDoor.PhoeyuDoor.Transparency == 0
-				then
+				elseif HasItem("Library Key") and workspace.Map.IceCastle.Hall.LibraryDoor.PhoeyuDoor.Transparency == 0 then
 					CommF_:InvokeServer("OpenLibrary")
 					task.wait(1)
 				elseif HasItem("Water Key") and CommF_:InvokeServer("BuySharkmanKarate", true):find("lost") then
@@ -4209,11 +3507,7 @@ task.spawn(function()
 			if LocalPlayer.Data.Level.Value == MaxLevel then
 				pcall(FarmKataLogic)
 			else
-				local ok, err = pcall(FarmLevelLogic)
-				if not ok then
-					LogChange("farm_error", "farm level error: " .. tostring(err))
-					task.wait(0.25)
-				end
+				pcall(FarmLevelLogic)
 			end
 		end
 	end
