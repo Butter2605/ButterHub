@@ -1013,13 +1013,14 @@ end
 local lastTakeQuest = 0
 local QuestController, GetQuest, GetQuestData, GetQuestPosition
 
-GetQuestPosition = function()
+GetQuestPosition = function(questName)
+    local targetQuest = questName or GetQuest()["NameQuest"]
     local nearestPos = nil
     local shortestdist = math.huge
     for _, v in require(ReplicatedStorage.GuideModule).Data.NPCList do
         if typeof(v) == "table" and v.Position then
             for _, x in v do
-                if x == GetQuest()["NameQuest"] then
+                if x == targetQuest then
                     local distance = LocalPlayer:DistanceFromCharacter(v.Position)
                     if distance < shortestdist then
                         shortestdist = distance
@@ -1043,11 +1044,13 @@ local function TakeQuest()
         LogChange("quest_target", "quest: no target")
     end
 	if q and q.NameQuest and q.ID and (not GetQuestData() or QuestController.CurrentQuestName ~= q.NameQuest) then
-		local questPos = GetQuestPosition()
+		local questPos = GetQuestPosition(q.NameQuest)
         LogChange("quest_travel", questPos and "quest: traveling to npc" or "quest: npc position missing")
 		if not questPos then
 			LogChange("quest_travel", "quest: npc position missing, hopping server")
 			Hop()
+			lastTakeQuest = tick()
+			return
 		end
 		if questPos and TweenWithRespawnRetry(questPos, 350) then
 			task.wait(0.25)
@@ -1148,7 +1151,7 @@ local function GetBestQuest()
 	if not bestRnq then
 		return
 	end
-	return bestLevelReq, bestRnq, bestTaskName, bestRidq
+	return bestRnq, bestTaskName, bestRidq
 end
 
 
