@@ -1756,6 +1756,8 @@ local function GetSG()
 			AutoDungeon()
 			LogChange("soul_guitar_stage", "soul guitar: fragments")
             SetStatus("soul guitar | Raiding for fragments")
+		elseif LocalPlayer.Data.Fragments.Value < 5000 and not GetUseableFruit() then
+			return false
 		elseif GetMaterial("Bones") < 500 then
 			repeat
 				task.wait(0.2)
@@ -1771,7 +1773,10 @@ local function GetSG()
             SetStatus("soul guitar | collecting materials")
             LogChange("soul_guitar_materials", "soul guitar: fragments " .. tostring(LocalPlayer.Data.Fragments.Value) .. "/5000, bones " .. tostring(GetMaterial("Bones")) .. "/500, ectoplasm " .. tostring(GetMaterial("Ectoplasm")) .. "/250")
 		end
+	else
+		return false
 	end
+	return true
 end
 
 local CheckMonster
@@ -3448,9 +3453,8 @@ task.spawn(function()
 				end
 				return
 			end)
-		elseif Configs.SkullGuitar and LocalPlayer.Data.Level.Value >= 2300 then
+		elseif Configs.SkullGuitar and LocalPlayer.Data.Level.Value >= 2300 and GetSG() then
             LogChange("main_mode", "mode: skull guitar")
-			GetSG()
 		elseif World.Sea3() and GetCastleRaid() and false then
 			SetStatus("farm castle raid")
 			if LocalPlayer:DistanceFromCharacter(Vector3.new(-5000, 350, -3035)) > 700 then
