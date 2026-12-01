@@ -288,14 +288,13 @@ local function CheckItem(Name)
 	return false
 end
 
-local tw, conn, lastTweenTarget
+local tw, conn
 local function StopTween()
 	if tw then
         LogChange("tween_stop", "tween: stopped")
 		tw:Cancel()
 		tw = nil
 	end
-	lastTweenTarget = nil
 	if conn then
 		conn:Disconnect()
 		conn = nil
@@ -319,7 +318,7 @@ end
 
 local LastTravel = 0
 
-local function RunTween(v, high, customSpeed)
+local function RunTween(v, high)
     while not Character or not Character.PrimaryPart or not Character:FindFirstChild("Humanoid") do
         LogChange("tween_wait", "tween: waiting for character")
         task.wait()
@@ -338,39 +337,20 @@ local function RunTween(v, high, customSpeed)
     local rot = rootPart.CFrame - rootPart.Position
     local finalCFrame = CFrame.new(pos) * rot
     local distance = (rootPart.Position - finalCFrame.Position).Magnitude
-
-    if tw and tw.PlaybackState == Enum.PlaybackState.Playing and lastTweenTarget and (lastTweenTarget - pos).Magnitude < 3 and customSpeed ~= math.huge then
-        return tw
+    local speed
+    if distance < 250 then
+        speed = math.huge
+    elseif distance < 500 then
+        speed = 350
+    elseif distance < 1000 then
+        speed = 200
+    else
+        speed = 180
     end
-
-    if tw then
-        pcall(function()
-            tw:Cancel()
-        end)
-        tw = nil
-    end
-
-    local speed = customSpeed
-    if not speed then
-        if distance < 250 then
-            speed = math.huge
-        elseif distance < 500 then
-            speed = 350
-        elseif distance < 1000 then
-            speed = 200
-        else
-            speed = 180
-        end
-    end
-
-    local travelTime = (speed == math.huge) and 0.01 or math.max(distance / speed, 0.01)
+    local travelTime = distance / speed
     if distance >= 1000 then
         LogChange("long_tween", "tween: long travel")
     end
-
-    rootPart.AssemblyLinearVelocity = Vector3.zero
-    rootPart.AssemblyAngularVelocity = Vector3.zero
-    lastTweenTarget = pos
     tw = TweenService:Create(rootPart, TweenInfo.new(travelTime, Enum.EasingStyle.Linear, Enum.EasingDirection.Out), { CFrame = finalCFrame })
     tw:Play()
     return tw
@@ -465,7 +445,7 @@ local function Tween(v, speed, high)
         task.wait()
     end
     SmartTween(v)
-    return RunTween(v, high, speed)
+    return RunTween(v, high)
 end
 
 local function WaitForAliveCharacter()
