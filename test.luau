@@ -2556,8 +2556,10 @@ local function FarmLevelLogic()
 								end
 								Tween(v:GetPivot().Position + Vector3.new(0, 20, 5), math.huge)
 								if LocalPlayer:DistanceFromCharacter(v:GetPivot().Position) <= 40 then
+									print('bring mob')
 									BringMob(v.Name)
 									EquipWeapon()
+									print('attack')
 									Attack()
 								end
 							end
