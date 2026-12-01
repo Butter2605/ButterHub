@@ -1750,7 +1750,7 @@ local function GetSG()
             LogChange("soul_guitar_stage", "soul guitar: crafting")
             SetStatus("soul guitar | crafting")
 			CommF_:InvokeServer("soulGuitarBuy")
-        elseif LocalPlayer.Data.Fragments.Value < 5000 then
+        elseif LocalPlayer.Data.Fragments.Value < 5000 and not GetUseableFruit() then
 			AutoDungeon()
 			LogChange("soul_guitar_stage", "soul guitar: fragments")
             SetStatus("soul guitar | Raiding for fragments")
