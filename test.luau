@@ -901,6 +901,8 @@ local BringMob = function(v, s)
 			x.PrimaryPart.CFrame = t
 			x.PrimaryPart.CanCollide = false
 			x.Humanoid:ChangeState(14)
+			x.Humanoid.WalkSpeed = 0
+			x.HumanoidRootPart.Size = CFrame.new(50, 50, 50)
 		end
 	end
 end
@@ -1503,9 +1505,9 @@ local function GetUseableFruit()
 			return item.Index.StorageKey
 		end
 	end
-	return nil
+	return false
 end
-
+local CheckCanDungeon, AutoDungeon
 CheckCanDungeon = function()
 	local res = CommF_:InvokeServer("RaidsNpc", "Select", "Dark")
 	if HasItem("Special Microchip") then
@@ -1537,7 +1539,7 @@ if World.Sea2() or World.Sea3() then
 	end
 end
 
-local AutoDungeon = function()
+AutoDungeon = function()
     LogChange("raid", "raid: preparing")
 	local res = CommF_:InvokeServer("RaidsNpc", "Select", "Dark")
 	while not Character or not Character.PrimaryPart do
@@ -2981,8 +2983,6 @@ local function CheckMeleeMastery()
         LogChange("melee_data", "melee: data load failed")
 	end
 end
-
-local CheckCanDungeon, AutoDungeon
 
 local GetMeleeLogics = {
 	SharkmanKarate = function()
