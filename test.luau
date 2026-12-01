@@ -1338,6 +1338,344 @@ local function CheckZombie()
 	return 0
 end
 
+local materialMon, materialPos
+local function GetMaterialMon(material)
+	if not Character or not Character.PrimaryPart then
+		return
+	end
+	if World.Sea1() then
+		if material == "Angel Wings" then
+			materialMon = {
+				"Shanda",
+				"Royal Squad",
+				"Royal Soldier",
+				"Wysper",
+				"Thunder God",
+			}
+			materialPos = CFrame.new(-4698, 845, -1912)
+		elseif material == "Leather + Scrap Metal" then
+			materialMon = {
+				"Brute",
+				"Pirate",
+			}
+			materialPos = CFrame.new(-1145, 15, 4350)
+		elseif material == "Magma Ore" then
+			materialMon = {
+				"Military Soldier",
+				"Military Spy",
+				"Magma Admiral",
+			}
+			materialPos = CFrame.new(-5815, 84, 8820)
+		elseif material == "Fish Tail" then
+			materialMon = {
+				"Fishman Warrior",
+				"Fishman Commando",
+				"Fishman Lord",
+			}
+			materialPos = CFrame.new(61123, 19, 1569)
+		end
+	elseif World.Sea2() then
+		if material == "Leather + Scrap Metal" then
+			materialMon = {
+				"Marine Captain",
+			}
+			materialPos = CFrame.new(-2010.5059814453125, 73.00115966796875, -3326.620849609375)
+		elseif material == "Magma Ore" then
+			materialMon = {
+				"Magma Ninja",
+				"Lava Pirate",
+			}
+			materialPos = CFrame.new(-5428, 78, -5959)
+		elseif material == "Ectoplasm" then
+			materialMon = {
+				"Ship Deckhand",
+				"Ship Engineer",
+				"Ship Steward",
+				"Ship Officer",
+			}
+			materialPos = CFrame.new(911.35827636719, 125.95812988281, 33159.5390625)
+		elseif material == "Mystic Droplet" then
+			materialMon = {
+				"Water Fighter",
+			}
+			materialPos = CFrame.new(-3385, 239, -10542)
+		elseif material == "Radioactive Material" then
+			materialMon = {
+				"Factory Staff",
+			}
+			materialPos = CFrame.new(295, 73, -56)
+		elseif material == "Vampire Fang" then
+			materialMon = {
+				"Vampire",
+			}
+			materialPos = CFrame.new(-6033, 7, -1317)
+		end
+	elseif World.Sea3() then
+		if material == "Leather + Scrap Metal" then
+			materialMon = {
+				"Jungle Pirate",
+				"Forest Pirate",
+			}
+			materialPos = CFrame.new(-11975.78515625, 331.7734069824219, -10620.0302734375)
+		elseif material == "Fish Tail" then
+			materialMon = {
+				"Fishman Raider",
+				"Fishman Captain",
+			}
+			materialPos = CFrame.new(-10993, 332, -8940)
+		elseif material == "Conjured Cocoa" then
+			materialMon = {
+				"Chocolate Bar Battler",
+				"Cocoa Warrior",
+			}
+			materialPos = CFrame.new(620, 78, -12581.369140625)
+		elseif material == "Dragon Scale" then
+			materialMon = {
+				"Dragon Crew Warrior",
+				"Dragon Crew Archer"
+			}
+			materialPos = CFrame.new(6594, 383, 139)
+		elseif material == "Gunpowder" then
+			materialMon = {
+				"Pistol Billionaire",
+			}
+			materialPos = CFrame.new(-469, 74, 5904)
+		elseif material == "Mini Tusk" then
+			materialMon = {
+				"Mythological Pirate",
+			}
+			materialPos = CFrame.new(-13545, 470, -6917)
+		end
+	end
+end
+
+local function FarmMaterial(material)
+    LogChange("material", "material: farming " .. string.lower(tostring(material)))
+	GetMaterialMon(material)
+	local mob = nil
+	local min = math.huge
+	for _, v in workspace.Enemies:GetChildren() do
+		if v.PrimaryPart and v:FindFirstChild("Humanoid") and v.Humanoid.Health > 0 and table.find(materialMon, v.Name) then
+			local dist = LocalPlayer:DistanceFromCharacter(v.PrimaryPart.Position)
+			if dist < min then
+				min = dist
+				mob = v
+			end
+		end
+	end
+	if mob and mob.PrimaryPart and mob.Humanoid and mob.Humanoid.Health > 0 then
+        LogChange("material_target", "material: target found for " .. string.lower(tostring(material)))
+        SetStatus("material | fighting for " .. string.lower(tostring(material)))
+		repeat
+			task.wait()
+			EquipWeapon()
+			Tween(mob.PrimaryPart.CFrame * CFrame.new(0, 20, 10), 350)
+			if LocalPlayer:DistanceFromCharacter(mob.PrimaryPart.CFrame.Position) <= 200 then
+				Tween(mob.PrimaryPart.CFrame * CFrame.new(0, 20, 10), math.huge)
+				if LocalPlayer:DistanceFromCharacter(mob.PrimaryPart.CFrame.Position) <= 45 then
+					BringMob(mob.Name)
+					Attack()
+				end
+			end
+		until not mob or not mob.PrimaryPart or not mob:FindFirstChild("Humanoid") or mob.Humanoid.Health <= 0
+	else
+        LogChange("material_target", "material: waiting for " .. string.lower(tostring(material)) .. " spawn")
+        SetStatus("material | waiting for " .. string.lower(tostring(material)) .. " spawn")
+		Tween(materialPos, 350).Completed:Wait()
+	end
+end
+
+local function _KillAura(distance)
+	for _, v in workspace.Enemies:GetChildren() do
+		if v:FindFirstChild("HumanoidRootPart") and v:FindFirstChildOfClass("Humanoid") then
+			if LocalPlayer:DistanceFromCharacter(v.PrimaryPart.Position) <= distance then
+				v.Humanoid:ChangeState(15)
+			end
+		end
+	end
+end
+
+local function GetUseableFruit()
+	local data = IRS:GetItems(KEYS.QUANTITY)
+	for _, v in data do
+		local item = MATCH(v.ItemId)._ok
+		if item.Display.Category == "Blox Fruit" and item.Quality.MoneyPrice < 1000000 then
+			return item.Index.StorageKey
+		end
+	end
+	return nil
+end
+
+CheckCanDungeon = function()
+	local res = CommF_:InvokeServer("RaidsNpc", "Select", "Dark")
+	if HasItem("Special Microchip") then
+		return true
+	elseif GetUseableFruit() then
+		return true
+	elseif LocalPlayer.Data.Beli.Value >= 100000 and ((type(res) == "number" and res == 1) or (type(res) == "string" and not res:find("wait"))) then
+		return true
+	end
+	return false
+end
+
+local RaidController = {
+	isRaiding = false,
+}
+RaidController.RaidState_Connection = nil
+if World.Sea2() or World.Sea3() then
+	if ReplicatedStorage.Remotes:FindFirstChild("Raids") then
+		while not RaidController.RaidState_Connection do
+			RaidController.RaidState_Connection = ReplicatedStorage.Remotes.Raids.OnClientEvent:Connect(function(a)
+				if a == "StartTimer" then
+					RaidController.isRaiding = true
+				else
+					RaidController.isRaiding = false
+				end
+			end)
+			task.wait(0.5)
+		end
+	end
+end
+
+local AutoDungeon = function()
+    LogChange("raid", "raid: preparing")
+	local res = CommF_:InvokeServer("RaidsNpc", "Select", "Dark")
+	while not Character or not Character.PrimaryPart do
+		task.wait()
+	end
+	if not RaidController.isRaiding then
+		if not (LocalPlayer.Backpack:FindFirstChild("Special Microchip") or Character:FindFirstChild("Special Microchip")) then
+            LogChange("raid_stage", "raid: getting microchip")
+            SetStatus("raid | getting microchip")
+			if LocalPlayer.Data.Beli.Value >= 100000 and ((type(res) == "number" and res == 1) or (type(res) == "string" and not res:find("wait"))) then
+				CommF_:InvokeServer("RaidsNpc", "Select", "Dark")
+			else
+				PAUSE_AUTO_STORE = true
+				CommF_:InvokeServer("LoadFruit", GetUseableFruit())
+				task.wait(0.5)
+				CommF_:InvokeServer("RaidsNpc", "Select", "Dark")
+				PAUSE_AUTO_STORE = false
+			end
+		end
+		if World.Sea2() then
+            LogChange("raid_stage", "raid: summoning at sea 2")
+            SetStatus("raid | summoning at sea 2")
+			local clickDetector = workspace.Map.CircleIsland.RaidSummon2:FindFirstChildWhichIsA("ClickDetector", true)
+			if clickDetector then
+				pcall(fireclickdetector, clickDetector)
+			end
+		elseif World.Sea3() then
+            LogChange("raid_stage", "raid: summoning at sea 3")
+            SetStatus("raid | summoning at sea 3")
+			Tween(Vector3.new(-5018, 315, -2828), 300).Completed:Wait()
+			task.wait(1)
+			local clickDetector = workspace.Map["Boat Castle"].RaidSummon2:FindFirstChildWhichIsA("ClickDetector", true)
+			if clickDetector then
+				pcall(fireclickdetector, clickDetector)
+			end
+		end
+		local startWait = tick()
+        LogChange("raid_state", "raid: waiting to join")
+        SetStatus("raid | waiting to join")
+		repeat
+			SetStatus("raid | waiting to join")
+			StopTween()
+			task.wait(0.25)
+		until RaidController.isRaiding or (tick() - startWait) >= 30
+        LogChange("raid_state", RaidController.isRaiding and "raid: started" or "raid: join timed out")
+        SetStatus(RaidController.isRaiding and "raid | started" or "raid | join timed out")
+		task.wait(0.5)
+		while RaidController.isRaiding do
+            LogChange("raid_state", "raid: clearing island")
+			SetStatus("raid | clearing island")
+			for _, v in workspace.Enemies:GetChildren() do
+				if v.PrimaryPart and v:FindFirstChildOfClass("Humanoid") and v:FindFirstChildOfClass("Humanoid").Health > 0 and LocalPlayer:DistanceFromCharacter(v.PrimaryPart.Position) <= 2000 then
+					repeat
+						task.wait()
+						pcall(sethiddenproperty, LocalPlayer, "SimulationRadius", math.huge)
+						pcall(function()
+							Tween(v.PrimaryPart.Position + Vector3.new(0, 28, 15), 350)
+							if LocalPlayer:DistanceFromCharacter(v.PrimaryPart.Position) <= 200 then
+								Tween(v.PrimaryPart.Position + Vector3.new(0, 28, 15), math.huge)
+								if LocalPlayer:DistanceFromCharacter(v.PrimaryPart.Position) <= 50 then
+									EquipWeapon()
+									Attack()
+								end
+							end
+						end)
+					until not v
+						or not v.PrimaryPart
+						or not v:FindFirstChildOfClass("Humanoid")
+						or v:FindFirstChildOfClass("Humanoid").Health == 0
+					break
+				end
+			end
+			local found = false
+			for i = 5, 1, -1 do
+				for _, z in workspace["_WorldOrigin"].Locations:GetChildren() do
+					if z.Name == ("Island " .. i) and LocalPlayer:DistanceFromCharacter( workspace["_WorldOrigin"].Locations["Island " .. i]:GetPivot().Position ) <= 6000 then
+                        LogChange("raid_island", "raid: moving to island " .. tostring(i))
+                        SetStatus("raid | moving to island " .. tostring(i))
+						found = true
+						Tween( workspace["_WorldOrigin"].Locations["Island " .. i]:GetPivot() * CFrame.new(100, 70, 100), 350 )
+						task.wait(0.5)
+						break
+					end
+				end
+				if found then
+					break
+				end
+			end
+			task.wait()
+		end
+	end
+	 task.wait(5)
+    LogChange("raid_state", "raid: cycle ended")
+end
+
+boneNPCs = {
+	"Reborn Skeleton",
+	"Living Zombie",
+	"Demonic Soul",
+	"Posessed Mummy",
+}
+local function FarmBoneLogic()
+    LogChange("bone_farm", "bone: searching for mobs")
+	local mob = nil
+	local min = math.huge
+	for _, v in workspace.Enemies:GetChildren() do
+		if v.PrimaryPart and v:FindFirstChildOfClass("Humanoid") and v.Humanoid.Health > 0 and table.find(boneNPCs, v.Name) then
+			local dist = LocalPlayer:DistanceFromCharacter(v.PrimaryPart.Position)
+			if dist < min then
+				min = dist
+				mob = v
+			end
+		end
+	end
+	if mob and mob.PrimaryPart and mob:FindFirstChildOfClass("Humanoid") and mob:FindFirstChildOfClass("Humanoid").Health > 0 then
+        LogChange("bone_target", "bone: farming " .. string.lower(mob.Name))
+        SetStatus("bone farm | " .. string.lower(mob.Name))
+		TakeQuestBone(mob.Name)
+		local startKillThisNPC = tick()
+		repeat
+			task.wait()
+			Tween(mob.PrimaryPart.CFrame * CFrame.new(0, 15, 5), 350)
+			if LocalPlayer:DistanceFromCharacter(mob.PrimaryPart.Position) <= 210 then
+				Tween(mob.PrimaryPart.CFrame * CFrame.new(0, 15, 5), math.huge)
+				if LocalPlayer:DistanceFromCharacter(mob.PrimaryPart.Position) <= 30 then
+					BringMob(mob.Name)
+					EquipWeapon()
+					Attack()
+				end
+			end
+		until not mob or not mob.PrimaryPart or not mob:FindFirstChildOfClass("Humanoid") or mob.Humanoid.Health <= 0 or (tick() - startKillThisNPC) >= 10
+	else
+        LogChange("bone_target", "bone: waiting for spawn")
+        SetStatus("bone farm | waiting for spawn")
+		Tween(CFrame.new(-9515, 164, 5786), 350).Completed:Wait()
+	end
+end
+
 local function GetSG()
     LogChange("soul_guitar", "soul guitar: checking puzzle")
 	local check = CommF_:InvokeServer("GuitarPuzzleProgress", "Check")
@@ -1412,7 +1750,21 @@ local function GetSG()
             LogChange("soul_guitar_stage", "soul guitar: crafting")
             SetStatus("soul guitar | crafting")
 			CommF_:InvokeServer("soulGuitarBuy")
-        else
+        elseif LocalPlayer.Data.Fragments.Value < 5000 then
+			AutoDungeon()
+			LogChange("soul_guitar_stage", "soul guitar: fragments")
+            SetStatus("soul guitar | Raiding for fragments")
+		elseif GetMaterial("Bones") < 500 then
+			repeat
+				task.wait(0.2)
+				FarmBoneLogic()
+			until GetMaterial("Bones") >= 500
+		elseif GetMaterial("Ectoplasm") < 250 then
+			repeat
+				task.wait(0.2)
+				FarmMaterial("Ectoplasm")
+			until GetMaterial("Ectoplasm") >= 250
+		else
             LogChange("soul_guitar_stage", "soul guitar: collecting materials")
             SetStatus("soul guitar | collecting materials")
             LogChange("soul_guitar_materials", "soul guitar: fragments " .. tostring(LocalPlayer.Data.Fragments.Value) .. "/5000, bones " .. tostring(GetMaterial("Bones")) .. "/500, ectoplasm " .. tostring(GetMaterial("Ectoplasm")) .. "/250")
@@ -1617,153 +1969,6 @@ task.spawn(function()
 		task.wait(1)
 	end
 end)
-
-local materialMon, materialPos
-local function GetMaterialMon(material)
-	if not Character or not Character.PrimaryPart then
-		return
-	end
-	if World.Sea1() then
-		if material == "Angel Wings" then
-			materialMon = {
-				"Shanda",
-				"Royal Squad",
-				"Royal Soldier",
-				"Wysper",
-				"Thunder God",
-			}
-			materialPos = CFrame.new(-4698, 845, -1912)
-		elseif material == "Leather + Scrap Metal" then
-			materialMon = {
-				"Brute",
-				"Pirate",
-			}
-			materialPos = CFrame.new(-1145, 15, 4350)
-		elseif material == "Magma Ore" then
-			materialMon = {
-				"Military Soldier",
-				"Military Spy",
-				"Magma Admiral",
-			}
-			materialPos = CFrame.new(-5815, 84, 8820)
-		elseif material == "Fish Tail" then
-			materialMon = {
-				"Fishman Warrior",
-				"Fishman Commando",
-				"Fishman Lord",
-			}
-			materialPos = CFrame.new(61123, 19, 1569)
-		end
-	elseif World.Sea2() then
-		if material == "Leather + Scrap Metal" then
-			materialMon = {
-				"Marine Captain",
-			}
-			materialPos = CFrame.new(-2010.5059814453125, 73.00115966796875, -3326.620849609375)
-		elseif material == "Magma Ore" then
-			materialMon = {
-				"Magma Ninja",
-				"Lava Pirate",
-			}
-			materialPos = CFrame.new(-5428, 78, -5959)
-		elseif material == "Ectoplasm" then
-			materialMon = {
-				"Ship Deckhand",
-				"Ship Engineer",
-				"Ship Steward",
-				"Ship Officer",
-			}
-			materialPos = CFrame.new(911.35827636719, 125.95812988281, 33159.5390625)
-		elseif material == "Mystic Droplet" then
-			materialMon = {
-				"Water Fighter",
-			}
-			materialPos = CFrame.new(-3385, 239, -10542)
-		elseif material == "Radioactive Material" then
-			materialMon = {
-				"Factory Staff",
-			}
-			materialPos = CFrame.new(295, 73, -56)
-		elseif material == "Vampire Fang" then
-			materialMon = {
-				"Vampire",
-			}
-			materialPos = CFrame.new(-6033, 7, -1317)
-		end
-	elseif World.Sea3() then
-		if material == "Leather + Scrap Metal" then
-			materialMon = {
-				"Jungle Pirate",
-				"Forest Pirate",
-			}
-			materialPos = CFrame.new(-11975.78515625, 331.7734069824219, -10620.0302734375)
-		elseif material == "Fish Tail" then
-			materialMon = {
-				"Fishman Raider",
-				"Fishman Captain",
-			}
-			materialPos = CFrame.new(-10993, 332, -8940)
-		elseif material == "Conjured Cocoa" then
-			materialMon = {
-				"Chocolate Bar Battler",
-				"Cocoa Warrior",
-			}
-			materialPos = CFrame.new(620, 78, -12581.369140625)
-		elseif material == "Dragon Scale" then
-			materialMon = {
-				"Dragon Crew Warrior",
-				"Dragon Crew Archer"
-			}
-			materialPos = CFrame.new(6594, 383, 139)
-		elseif material == "Gunpowder" then
-			materialMon = {
-				"Pistol Billionaire",
-			}
-			materialPos = CFrame.new(-469, 74, 5904)
-		elseif material == "Mini Tusk" then
-			materialMon = {
-				"Mythological Pirate",
-			}
-			materialPos = CFrame.new(-13545, 470, -6917)
-		end
-	end
-end
-
-local function FarmMaterial(material)
-    LogChange("material", "material: farming " .. string.lower(tostring(material)))
-	GetMaterialMon(material)
-	local mob = nil
-	local min = math.huge
-	for _, v in workspace.Enemies:GetChildren() do
-		if v.PrimaryPart and v:FindFirstChild("Humanoid") and v.Humanoid.Health > 0 and table.find(materialMon, v.Name) then
-			local dist = LocalPlayer:DistanceFromCharacter(v.PrimaryPart.Position)
-			if dist < min then
-				min = dist
-				mob = v
-			end
-		end
-	end
-	if mob and mob.PrimaryPart and mob.Humanoid and mob.Humanoid.Health > 0 then
-        LogChange("material_target", "material: target found for " .. string.lower(tostring(material)))
-        SetStatus("material | fighting for " .. string.lower(tostring(material)))
-		repeat
-			task.wait()
-			EquipWeapon()
-			Tween(mob.PrimaryPart.CFrame * CFrame.new(0, 20, 10), 350)
-			if LocalPlayer:DistanceFromCharacter(mob.PrimaryPart.CFrame.Position) <= 200 then
-				Tween(mob.PrimaryPart.CFrame * CFrame.new(0, 20, 10), math.huge)
-				if LocalPlayer:DistanceFromCharacter(mob.PrimaryPart.CFrame.Position) <= 45 then
-					BringMob(mob.Name)
-					Attack()
-				end
-			end
-		until not mob or not mob.PrimaryPart or not mob:FindFirstChild("Humanoid") or mob.Humanoid.Health <= 0
-	else
-        LogChange("material_target", "material: waiting for " .. string.lower(tostring(material)) .. " spawn")
-        SetStatus("material | waiting for " .. string.lower(tostring(material)) .. " spawn")
-		Tween(materialPos, 350).Completed:Wait()
-	end
-end
 
 local function GetRaceGrade()
 	local race = LocalPlayer.Data.Race
@@ -2379,49 +2584,6 @@ local function FarmLevelLogic()
 	end
 end
 
-boneNPCs = {
-	"Reborn Skeleton",
-	"Living Zombie",
-	"Demonic Soul",
-	"Posessed Mummy",
-}
-local function FarmBoneLogic()
-    LogChange("bone_farm", "bone: searching for mobs")
-	local mob = nil
-	local min = math.huge
-	for _, v in workspace.Enemies:GetChildren() do
-		if v.PrimaryPart and v:FindFirstChildOfClass("Humanoid") and v.Humanoid.Health > 0 and table.find(boneNPCs, v.Name) then
-			local dist = LocalPlayer:DistanceFromCharacter(v.PrimaryPart.Position)
-			if dist < min then
-				min = dist
-				mob = v
-			end
-		end
-	end
-	if mob and mob.PrimaryPart and mob:FindFirstChildOfClass("Humanoid") and mob:FindFirstChildOfClass("Humanoid").Health > 0 then
-        LogChange("bone_target", "bone: farming " .. string.lower(mob.Name))
-        SetStatus("bone farm | " .. string.lower(mob.Name))
-		TakeQuestBone(mob.Name)
-		startKillThisNPC = tick()
-		repeat
-			task.wait()
-			Tween(mob.PrimaryPart.CFrame * CFrame.new(0, 15, 5), 350)
-			if LocalPlayer:DistanceFromCharacter(mob.PrimaryPart.Position) <= 210 then
-				Tween(mob.PrimaryPart.CFrame * CFrame.new(0, 15, 5), math.huge)
-				if LocalPlayer:DistanceFromCharacter(mob.PrimaryPart.Position) <= 30 then
-					BringMob(mob.Name)
-					EquipWeapon()
-					Attack()
-				end
-			end
-		until not mob or not mob.PrimaryPart or not mob:FindFirstChildOfClass("Humanoid") or mob.Humanoid.Health <= 0 or (tick() - startKillThisNPC) >= 10
-	else
-        LogChange("bone_target", "bone: waiting for spawn")
-        SetStatus("bone farm | waiting for spawn")
-		Tween(CFrame.new(-9515, 164, 5786), 350).Completed:Wait()
-	end
-end
-
 local function FarmKataLogic()
     LogChange("cake_farm", "cake: checking prince")
 	Travel.Sea3()
@@ -3020,155 +3182,6 @@ local function MeleeKaitunLogic()
 		return
 	end
 	return
-end
-
-
-local function GetUseableFruit()
-	local data = IRS:GetItems(KEYS.QUANTITY)
-	for _, v in data do
-		local item = MATCH(v.ItemId)._ok
-		if item.Display.Category == "Blox Fruit" and item.Quality.MoneyPrice < 1000000 then
-			return item.Index.StorageKey
-		end
-	end
-	return nil
-end
-
-CheckCanDungeon = function()
-	local res = CommF_:InvokeServer("RaidsNpc", "Select", "Dark")
-	if HasItem("Special Microchip") then
-		return true
-	elseif GetUseableFruit() then
-		return true
-	elseif LocalPlayer.Data.Beli.Value >= 100000 and ((type(res) == "number" and res == 1) or (type(res) == "string" and not res:find("wait"))) then
-		return true
-	end
-	return false
-end
-
-local RaidController = {
-	isRaiding = false,
-}
-RaidController.RaidState_Connection = nil
-if World.Sea2() or World.Sea3() then
-	if ReplicatedStorage.Remotes:FindFirstChild("Raids") then
-		while not RaidController.RaidState_Connection do
-			RaidController.RaidState_Connection = ReplicatedStorage.Remotes.Raids.OnClientEvent:Connect(function(a)
-				if a == "StartTimer" then
-					RaidController.isRaiding = true
-				else
-					RaidController.isRaiding = false
-				end
-			end)
-			task.wait(0.5)
-		end
-	end
-end
-
-local function _KillAura(distance)
-	for _, v in workspace.Enemies:GetChildren() do
-		if v:FindFirstChild("HumanoidRootPart") and v:FindFirstChildOfClass("Humanoid") then
-			if LocalPlayer:DistanceFromCharacter(v.PrimaryPart.Position) <= distance then
-				v.Humanoid:ChangeState(15)
-			end
-		end
-	end
-end
-
-AutoDungeon = function()
-    LogChange("raid", "raid: preparing")
-	local res = CommF_:InvokeServer("RaidsNpc", "Select", "Dark")
-	while not Character or not Character.PrimaryPart do
-		task.wait()
-	end
-	if not RaidController.isRaiding then
-		if not (LocalPlayer.Backpack:FindFirstChild("Special Microchip") or Character:FindFirstChild("Special Microchip")) then
-            LogChange("raid_stage", "raid: getting microchip")
-            SetStatus("raid | getting microchip")
-			if LocalPlayer.Data.Beli.Value >= 100000 and ((type(res) == "number" and res == 1) or (type(res) == "string" and not res:find("wait"))) then
-				CommF_:InvokeServer("RaidsNpc", "Select", "Dark")
-			else
-				PAUSE_AUTO_STORE = true
-				CommF_:InvokeServer("LoadFruit", GetUseableFruit())
-				task.wait(0.5)
-				CommF_:InvokeServer("RaidsNpc", "Select", "Dark")
-				PAUSE_AUTO_STORE = false
-			end
-		end
-		if World.Sea2() then
-            LogChange("raid_stage", "raid: summoning at sea 2")
-            SetStatus("raid | summoning at sea 2")
-			local clickDetector = workspace.Map.CircleIsland.RaidSummon2:FindFirstChildWhichIsA("ClickDetector", true)
-			if clickDetector then
-				pcall(fireclickdetector, clickDetector)
-			end
-		elseif World.Sea3() then
-            LogChange("raid_stage", "raid: summoning at sea 3")
-            SetStatus("raid | summoning at sea 3")
-			Tween(Vector3.new(-5018, 315, -2828), 300).Completed:Wait()
-			task.wait(1)
-			local clickDetector = workspace.Map["Boat Castle"].RaidSummon2:FindFirstChildWhichIsA("ClickDetector", true)
-			if clickDetector then
-				pcall(fireclickdetector, clickDetector)
-			end
-		end
-		local startWait = tick()
-        LogChange("raid_state", "raid: waiting to join")
-        SetStatus("raid | waiting to join")
-		repeat
-			SetStatus("raid | waiting to join")
-			StopTween()
-			task.wait(0.25)
-		until RaidController.isRaiding or (tick() - startWait) >= 30
-        LogChange("raid_state", RaidController.isRaiding and "raid: started" or "raid: join timed out")
-        SetStatus(RaidController.isRaiding and "raid | started" or "raid | join timed out")
-		task.wait(0.5)
-		while RaidController.isRaiding do
-            LogChange("raid_state", "raid: clearing island")
-			SetStatus("raid | clearing island")
-			for _, v in workspace.Enemies:GetChildren() do
-				if v.PrimaryPart and v:FindFirstChildOfClass("Humanoid") and v:FindFirstChildOfClass("Humanoid").Health > 0 and LocalPlayer:DistanceFromCharacter(v.PrimaryPart.Position) <= 2000 then
-					repeat
-						task.wait()
-						pcall(sethiddenproperty, LocalPlayer, "SimulationRadius", math.huge)
-						pcall(function()
-							Tween(v.PrimaryPart.Position + Vector3.new(0, 28, 15), 350)
-							if LocalPlayer:DistanceFromCharacter(v.PrimaryPart.Position) <= 200 then
-								Tween(v.PrimaryPart.Position + Vector3.new(0, 28, 15), math.huge)
-								if LocalPlayer:DistanceFromCharacter(v.PrimaryPart.Position) <= 50 then
-									EquipWeapon()
-									Attack()
-								end
-							end
-						end)
-					until not v
-						or not v.PrimaryPart
-						or not v:FindFirstChildOfClass("Humanoid")
-						or v:FindFirstChildOfClass("Humanoid").Health == 0
-					break
-				end
-			end
-			local found = false
-			for i = 5, 1, -1 do
-				for _, z in workspace["_WorldOrigin"].Locations:GetChildren() do
-					if z.Name == ("Island " .. i) and LocalPlayer:DistanceFromCharacter( workspace["_WorldOrigin"].Locations["Island " .. i]:GetPivot().Position ) <= 6000 then
-                        LogChange("raid_island", "raid: moving to island " .. tostring(i))
-                        SetStatus("raid | moving to island " .. tostring(i))
-						found = true
-						Tween( workspace["_WorldOrigin"].Locations["Island " .. i]:GetPivot() * CFrame.new(100, 70, 100), 350 )
-						task.wait(0.5)
-						break
-					end
-				end
-				if found then
-					break
-				end
-			end
-			task.wait()
-		end
-	end
-	 task.wait(5)
-    LogChange("raid_state", "raid: cycle ended")
 end
 
 local function GetYama()
