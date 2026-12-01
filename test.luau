@@ -339,9 +339,9 @@ local function RunTween(v, high)
     local distance = (rootPart.Position - finalCFrame.Position).Magnitude
     local speed
     if distance < 250 then
-        speed = math.huge
+        speed = 280
     elseif distance < 500 then
-        speed = 350
+        speed = 240
     elseif distance < 1000 then
         speed = 200
     else
