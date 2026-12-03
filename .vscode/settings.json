@@ -6,7 +6,7 @@
         "@env": "environment.d.luau"
     },
     "[luau]": {
-        "editor.defaultFormatter": "JohnnyMorganz.stylua"
+        "editor.defaultFormatter": "JohnnyMorganz.stylua",
     },
     "luau-lsp.completion.autocompleteEnd": true
 }
