@@ -371,6 +371,447 @@ type WebSocket = {
     connect: (url: string) -> WebSocketConnection
 }
 declare WebSocket: WebSocket
+--#endregion
+--#region Fluent Renewed
+-- https://github.com/ActualMasterOogway/Fluent-Renewed (Library v1.0.5)
+-- Cách dùng:
+--   local Fluent = loadstring(game:HttpGet("https://github.com/ActualMasterOogway/Fluent-Renewed/releases/latest/download/Fluent.luau"))() :: FluentLibrary
+--   local SaveManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/ActualMasterOogway/Fluent-Renewed/master/Addons/SaveManager.luau"))() :: FluentSaveManager
+--   local InterfaceManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/ActualMasterOogway/Fluent-Renewed/master/Addons/InterfaceManager.luau"))() :: FluentInterfaceManager
 
+export type FluentSignal<T...> = {
+    Connect: (self: FluentSignal<T...>, callback: (T...) -> ()) -> any,
+    Once: (self: FluentSignal<T...>, callback: (T...) -> ()) -> any,
+    Wait: (self: FluentSignal<T...>) -> T...,
+    Fire: (self: FluentSignal<T...>, T...) -> (),
+    Destroy: (self: FluentSignal<T...>) -> (),
+}
 
+export type FluentIcon = {
+    Image: string,
+    ImageRectSize: Vector2,
+    ImageRectOffset: Vector2,
+}
+
+export type FluentThemeName =
+    "Abyss" | "Adapta Nokto" | "Ambiance" | "Amethyst Dark" | "Amethyst" | "Aqua" | "Arc Dark" |
+    "Dark Typewriter" | "Dark" | "Darker" | "DuoTone Dark Earth" | "DuoTone Dark Forest" |
+    "DuoTone Dark Sea" | "DuoTone Dark Sky" | "DuoTone Dark Space" | "Elementary" |
+    "GitHub Dark Colorblind" | "GitHub Dark Default" | "GitHub Dark Dimmed" | "GitHub Dark High Contrast" |
+    "GitHub Dark" | "GitHub Light Colorblind" | "GitHub Light Default" | "GitHub Light High Contrast" |
+    "GitHub Light" | "Kimbie Dark" | "Light" | "Monokai Classic" | "Monokai Dimmed" | "Monokai Vibrant" |
+    "Monokai" | "Quiet Light" | "Rose" | "Solarized Dark" | "Solarized Light" | "Tomorrow Night Blue" |
+    "Typewriter" | "United GNOME" | "United Ubuntu" | "VS Dark" | "VS Light" | "VSC Dark High Contrast" |
+    "VSC Dark Modern" | "VSC Dark+" | "VSC Light High Contrast" | "VSC Light Modern" | "VSC Light+" |
+    "VSC Red" | "Viow Arabian Mix" | "Viow Arabian" | "Viow Darker" | "Viow Flat" | "Viow Light" |
+    "Viow Mars" | "Viow Neon" | "Vynixu" | "Yaru Dark" | "Yaru"
+
+export type FluentAlignment = "Left" | "Middle" | "Center" | "Right" | Enum.TextXAlignment
+export type FluentKeybindMode = "Always" | "Toggle" | "Hold"
+
+-- #region Config types
+export type FluentWindowConfig = {
+    Title: string?,
+    SubTitle: string?,
+    TabWidth: number?,
+    Size: UDim2?,
+    MinSize: Vector2?,
+    Resize: boolean?,
+    Acrylic: boolean?,
+    Theme: (FluentThemeName | string)?,
+    MinimizeKey: (Enum.KeyCode | string)?,
+    Mobile: {
+        GetIcon: (IsMinimized: boolean) -> FluentIcon,
+        Size: UDim2,
+    }?,
+}
+
+export type FluentTabConfig = {
+    Title: string,
+    Icon: string?,
+}
+
+export type FluentNotifyConfig = {
+    Title: string?,
+    Content: string?,
+    SubContent: string?,
+    Duration: number?,
+    Buttons: { { Title: string, Callback: (() -> ())? } }?,
+    Sound: { SoundId: string?, Volume: number?, [string]: any }?,
+}
+
+export type FluentDialogConfig = {
+    Title: string,
+    Content: string,
+    Buttons: { { Title: string, Callback: (() -> ())? } },
+    Yield: boolean?,
+}
+
+export type FluentParagraphConfig = {
+    Title: string,
+    Content: string?,
+    TitleAlignment: FluentAlignment?,
+    ContentAlignment: FluentAlignment?,
+    Callback: ((Value: string) -> ())?,
+}
+
+export type FluentButtonConfig = {
+    Title: string,
+    Description: string?,
+    Callback: (() -> ())?,
+}
+
+export type FluentToggleConfig = {
+    Title: string,
+    Description: string?,
+    Default: boolean?,
+    Value: boolean?,
+    Callback: ((Value: boolean) -> ())?,
+}
+
+export type FluentSliderConfig = {
+    Title: string?,
+    Description: string?,
+    Default: number?,
+    Min: number?,
+    Max: number,
+    Rounding: number?,
+    Callback: ((Value: number, OldValue: number) -> ())?,
+}
+
+export type FluentDropdownConfig = {
+    Title: string,
+    Description: string?,
+    Values: { any },
+    Default: any?,
+    Value: any?,
+    Multi: boolean?,
+    AllowNull: boolean?,
+    AutoDeselect: boolean?,
+    Searchable: boolean?,
+    FocusSearch: boolean?,
+    SearchPlaceholder: string?,
+    Displayer: ((Value: any) -> string)?,
+    Callback: ((Value: any) -> ())?,
+}
+
+export type FluentColorpickerConfig = {
+    Title: string,
+    Description: string?,
+    Default: Color3,
+    Value: Color3?,
+    Transparency: number?,
+    UpdateOnChange: boolean?,
+    UpdateWhileSliding: boolean?,
+    Callback: ((Value: Color3) -> ())?,
+}
+
+export type FluentKeybindConfig = {
+    Title: string?,
+    Description: string?,
+    Mode: FluentKeybindMode?,
+    Default: (Enum.KeyCode | Enum.UserInputType | string)?,
+    Value: (Enum.KeyCode | Enum.UserInputType | string)?,
+    Callback: ((Value: boolean) -> ())?,
+    ChangedCallback: ((New: Enum.KeyCode | Enum.UserInputType | string) -> ())?,
+}
+
+export type FluentInputConfig = {
+    Title: string,
+    Description: string?,
+    Default: string?,
+    Value: string?,
+    Placeholder: string?,
+    Numeric: boolean?,
+    Finished: boolean?,
+    MaxLength: number?,
+    ClearOnFocusLost: boolean?,
+    Callback: ((Value: string) -> ())?,
+}
+-- #endregion
+
+-- #region Element objects
+export type FluentElementBase = {
+    Type: string,
+    Instance: any,
+    Destroy: (self: any) -> (),
+}
+
+export type FluentParagraph = FluentElementBase & {
+    Value: string,
+    Callback: (Value: string) -> (),
+    Changed: ((Value: string) -> ())?,
+    SetValue: (self: FluentParagraph, Value: string?) -> (),
+    SetContent: (self: FluentParagraph, Value: string?) -> (),
+    OnChanged: (self: FluentParagraph, Func: (Value: string) -> ()) -> (),
+}
+
+export type FluentButton = FluentElementBase
+
+export type FluentKeybind = FluentElementBase & {
+    Value: Enum.KeyCode | Enum.UserInputType | string,
+    Toggled: boolean,
+    Mode: FluentKeybindMode,
+    Callback: (Value: boolean) -> (),
+    ChangedCallback: (New: any) -> (),
+    Clicked: (() -> ())?,
+    Changed: ((Value: any) -> ())?,
+    GetState: (self: FluentKeybind) -> boolean,
+    SetValue: (self: FluentKeybind, Key: (Enum.KeyCode | Enum.UserInputType | string)?, Mode: FluentKeybindMode?) -> (),
+    OnClick: (self: FluentKeybind, Callback: () -> ()) -> (),
+    OnChanged: (self: FluentKeybind, Callback: (Value: any) -> ()) -> (),
+    DoClick: (self: FluentKeybind) -> (),
+}
+
+export type FluentToggle = FluentElementBase & {
+    Value: boolean,
+    Callback: (Value: boolean) -> (),
+    Changed: ((Value: boolean) -> ())?,
+    -- Toggle có thể gắn keybind: Toggle:Keybind(Idx, Config)
+    Keybind: (self: FluentToggle, Idx: string, Config: FluentKeybindConfig) -> FluentKeybind,
+    SetValue: (self: FluentToggle, Value: boolean) -> (),
+    OnChanged: (self: FluentToggle, Func: (Value: boolean) -> ()) -> (),
+}
+
+export type FluentSlider = FluentElementBase & {
+    Value: number,
+    Min: number,
+    Max: number,
+    Rounding: number,
+    Callback: (Value: number, OldValue: number) -> (),
+    Changed: ((Value: number, OldValue: number) -> ())?,
+    SetValue: (self: FluentSlider, Value: number) -> (),
+    OnChanged: (self: FluentSlider, Func: (Value: number, OldValue: number) -> ()) -> (),
+}
+
+export type FluentDropdown = FluentElementBase & {
+    Value: any,
+    Values: { any },
+    Multi: boolean,
+    AutoDeselect: boolean,
+    Searchable: boolean,
+    FocusSearch: boolean,
+    SearchPlaceholder: string,
+    Opened: boolean,
+    Callback: (Value: any) -> (),
+    Changed: ((Value: any) -> ())?,
+    Open: (self: FluentDropdown) -> (),
+    Close: (self: FluentDropdown) -> (),
+    Display: (self: FluentDropdown) -> (),
+    GetActiveValues: (self: FluentDropdown) -> number | { any },
+    BuildDropdownList: (self: FluentDropdown) -> (),
+    SetValues: (self: FluentDropdown, NewValues: { any }?) -> (),
+    -- Multi = false: giá trị đơn; Multi = true: { [giá_trị]: boolean }
+    SetValue: (self: FluentDropdown, Value: any) -> (),
+    OnChanged: (self: FluentDropdown, Func: (Value: any) -> ()) -> (),
+}
+
+export type FluentColorpicker = FluentElementBase & {
+    Value: Color3,
+    Transparency: number,
+    Hue: number,
+    Sat: number,
+    Vib: number,
+    UpdateOnChange: boolean,
+    Callback: (Value: Color3) -> (),
+    Changed: ((Value: Color3) -> ())?,
+    SetHSVFromRGB: (self: FluentColorpicker, Color: Color3) -> (),
+    Display: (self: FluentColorpicker) -> (),
+    SetValue: (self: FluentColorpicker, HSV: { number }, Transparency: number?) -> (),
+    SetValueRGB: (self: FluentColorpicker, Color: Color3, Transparency: number?) -> (),
+    OnChanged: (self: FluentColorpicker, Func: (Value: Color3) -> ()) -> (),
+}
+
+export type FluentInput = FluentElementBase & {
+    Value: string,
+    Numeric: boolean,
+    Finished: boolean,
+    ClearOnFocusLost: boolean,
+    Callback: (Value: string) -> (),
+    Changed: ((Value: string) -> ())?,
+    SetValue: (self: FluentInput, Text: string) -> (),
+    OnChanged: (self: FluentInput, Func: (Value: string) -> ()) -> (),
+}
+
+export type FluentOption =
+    FluentParagraph | FluentToggle | FluentSlider | FluentDropdown |
+    FluentColorpicker | FluentKeybind | FluentInput
+-- #endregion
+
+-- #region Container (Tab / Section dùng chung các hàm tạo element)
+export type FluentElementContainer = {
+    Type: string,
+    Container: Frame,
+    ScrollFrame: ScrollingFrame,
+
+    -- Create*/Add*/tên-trần đều là alias của nhau
+    CreateParagraph: (self: FluentElementContainer, Idx: string, Config: FluentParagraphConfig) -> FluentParagraph,
+    AddParagraph: (self: FluentElementContainer, Idx: string, Config: FluentParagraphConfig) -> FluentParagraph,
+    Paragraph: (self: FluentElementContainer, Idx: string, Config: FluentParagraphConfig) -> FluentParagraph,
+
+    CreateButton: (self: FluentElementContainer, Config: FluentButtonConfig) -> FluentButton,
+    AddButton: (self: FluentElementContainer, Config: FluentButtonConfig) -> FluentButton,
+    Button: (self: FluentElementContainer, Config: FluentButtonConfig) -> FluentButton,
+
+    CreateToggle: (self: FluentElementContainer, Idx: string, Config: FluentToggleConfig) -> FluentToggle,
+    AddToggle: (self: FluentElementContainer, Idx: string, Config: FluentToggleConfig) -> FluentToggle,
+    Toggle: (self: FluentElementContainer, Idx: string, Config: FluentToggleConfig) -> FluentToggle,
+
+    CreateSlider: (self: FluentElementContainer, Idx: string, Config: FluentSliderConfig) -> FluentSlider,
+    AddSlider: (self: FluentElementContainer, Idx: string, Config: FluentSliderConfig) -> FluentSlider,
+    Slider: (self: FluentElementContainer, Idx: string, Config: FluentSliderConfig) -> FluentSlider,
+
+    CreateDropdown: (self: FluentElementContainer, Idx: string, Config: FluentDropdownConfig) -> FluentDropdown,
+    AddDropdown: (self: FluentElementContainer, Idx: string, Config: FluentDropdownConfig) -> FluentDropdown,
+    Dropdown: (self: FluentElementContainer, Idx: string, Config: FluentDropdownConfig) -> FluentDropdown,
+
+    CreateColorpicker: (self: FluentElementContainer, Idx: string, Config: FluentColorpickerConfig) -> FluentColorpicker,
+    AddColorpicker: (self: FluentElementContainer, Idx: string, Config: FluentColorpickerConfig) -> FluentColorpicker,
+    Colorpicker: (self: FluentElementContainer, Idx: string, Config: FluentColorpickerConfig) -> FluentColorpicker,
+
+    CreateKeybind: (self: FluentElementContainer, Idx: string, Config: FluentKeybindConfig) -> FluentKeybind,
+    AddKeybind: (self: FluentElementContainer, Idx: string, Config: FluentKeybindConfig) -> FluentKeybind,
+    Keybind: (self: FluentElementContainer, Idx: string, Config: FluentKeybindConfig) -> FluentKeybind,
+
+    CreateInput: (self: FluentElementContainer, Idx: string, Config: FluentInputConfig) -> FluentInput,
+    AddInput: (self: FluentElementContainer, Idx: string, Config: FluentInputConfig) -> FluentInput,
+    Input: (self: FluentElementContainer, Idx: string, Config: FluentInputConfig) -> FluentInput,
+}
+
+export type FluentSection = FluentElementContainer
+
+export type FluentTab = FluentElementContainer & {
+    Selected: boolean,
+    Frame: TextButton,
+    ContainerFrame: ScrollingFrame,
+    CreateSection: (self: FluentTab, Title: string) -> FluentSection,
+    AddSection: (self: FluentTab, Title: string) -> FluentSection,
+    Section: (self: FluentTab, Title: string) -> FluentSection,
+}
+-- #endregion
+
+export type FluentDialog = {
+    Closed: FluentSignal<()>,
+    Root: CanvasGroup,
+    Title: TextLabel,
+    Open: (self: FluentDialog) -> (),
+    Close: (self: FluentDialog) -> (),
+    Button: (self: FluentDialog, Title: string, Callback: (() -> ())?) -> (),
+}
+
+export type FluentNotification = {
+    Closed: boolean,
+    Open: (self: FluentNotification) -> (),
+    Close: (self: FluentNotification) -> (),
+}
+
+export type FluentWindow = {
+    Minimized: boolean,
+    Maximized: boolean,
+    Size: UDim2,
+    MinSize: Vector2,
+    Position: UDim2,
+    TabWidth: number,
+    Root: Frame,
+    TabHolder: ScrollingFrame,
+    TitleBar: any,
+    AcrylicPaint: any,
+
+    OnMinimized: FluentSignal<number, boolean>,
+    PostMinimized: FluentSignal<number, boolean>,
+    OnMaximized: FluentSignal<number>,
+    PostMaximized: FluentSignal<number>,
+
+    Minimize: (self: FluentWindow) -> (),
+    Maximize: (Value: boolean, NoPos: boolean?, Instant: boolean?) -> (),
+    Destroy: (self: FluentWindow) -> (),
+    Dialog: (self: FluentWindow, Config: FluentDialogConfig) -> FluentDialog,
+
+    CreateTab: (self: FluentWindow, Config: FluentTabConfig) -> FluentTab,
+    AddTab: (self: FluentWindow, Config: FluentTabConfig) -> FluentTab,
+    Tab: (self: FluentWindow, Config: FluentTabConfig) -> FluentTab,
+    SelectTab: (self: FluentWindow, Tab: number | FluentTab) -> (),
+}
+
+export type FluentUtilities = {
+    Themes: any,
+    Shared: { [any]: any },
+    Creator: any,
+    Icons: { [string]: FluentIcon },
+    Resize: (self: FluentUtilities, X: number, Y: number) -> (number, number),
+    Truncate: (self: FluentUtilities, number: number, decimals: number, round: boolean?) -> number,
+    Round: (self: FluentUtilities, Number: number, Factor: number) -> number,
+    GetIcon: (self: FluentUtilities, Name: string) -> FluentIcon?,
+    Prettify: (self: FluentUtilities, ToPrettify: any) -> string | number,
+    Clone: <T>(self: FluentUtilities, ToClone: T) -> (T, boolean),
+    GetOS: (self: FluentUtilities) -> "Windows" | "macOS" | "Xbox" | "PlayStation" | "Console" | "MetaHorizon" | "Mobile" | "Unknown",
+}
+
+export type FluentLibrary = {
+    Version: string,
+    Options: { [string]: any }, -- ép kiểu khi dùng: Options.MyToggle :: FluentToggle
+    OpenFrames: { any },
+    Themes: { FluentThemeName },
+    Theme: FluentThemeName | string,
+    MinimizeKey: Enum.KeyCode | string,
+    Acrylic: boolean,
+    UseAcrylic: boolean,
+    Transparency: boolean,
+    Unloaded: boolean,
+    Loaded: boolean,
+    DialogOpen: boolean,
+
+    CreatedWindow: FluentWindow?,
+    WindowFrame: Frame?,
+    GUI: ScreenGui,
+    UIContainer: Instance,
+    Utilities: FluentUtilities,
+    Connections: { any },
+    Elements: any,
+
+    OnUnload: FluentSignal<number>,
+    PostUnload: FluentSignal<number>,
+    ThemeChanged: FluentSignal<string>,
+
+    CreateWindow: (self: FluentLibrary, Config: FluentWindowConfig) -> FluentWindow,
+    AddWindow: (self: FluentLibrary, Config: FluentWindowConfig) -> FluentWindow,
+    Window: (self: FluentLibrary, Config: FluentWindowConfig) -> FluentWindow,
+
+    Notify: (self: FluentLibrary, Config: FluentNotifyConfig) -> FluentNotification,
+    SetTheme: (self: FluentLibrary, Name: FluentThemeName | string) -> (),
+    ToggleAcrylic: (self: FluentLibrary, Value: boolean) -> (),
+    ToggleTransparency: (self: FluentLibrary, Value: boolean) -> (),
+    SafeCallback: (self: FluentLibrary, Function: (...any) -> (), ...any) -> (),
+    Destroy: (self: FluentLibrary) -> (),
+}
+
+-- #region Addons
+export type FluentSaveManager = {
+    Folder: string,
+    Ignore: { [string]: boolean },
+    Library: FluentLibrary,
+    Options: { [string]: any },
+    SetLibrary: (self: FluentSaveManager, library: FluentLibrary) -> (),
+    SetFolder: (self: FluentSaveManager, folder: string) -> (),
+    SetIgnoreIndexes: (self: FluentSaveManager, list: { string }) -> (),
+    IgnoreThemeSettings: (self: FluentSaveManager) -> (),
+    BuildFolderTree: (self: FluentSaveManager) -> (),
+    RefreshConfigList: (self: FluentSaveManager) -> (),
+    Save: (self: FluentSaveManager, name: string) -> (boolean, string?),
+    Load: (self: FluentSaveManager, name: string) -> (boolean, string?),
+    LoadAutoloadConfig: (self: FluentSaveManager) -> (),
+    BuildConfigSection: (self: FluentSaveManager, tab: FluentTab) -> (),
+}
+
+export type FluentInterfaceManager = {
+    Folder: string,
+    Settings: { Theme: string, Acrylic: boolean, Transparency: boolean, MenuKeybind: string },
+    SetLibrary: (self: FluentInterfaceManager, library: FluentLibrary) -> (),
+    SetFolder: (self: FluentInterfaceManager, folder: string) -> (),
+    BuildFolderTree: (self: FluentInterfaceManager) -> (),
+    SaveSettings: (self: FluentInterfaceManager) -> (),
+    LoadSettings: (self: FluentInterfaceManager) -> (),
+    BuildInterfaceSection: (self: FluentInterfaceManager, tab: FluentTab) -> (),
+}
+-- #endregion
 --#endregion
