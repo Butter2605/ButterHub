@@ -1,9 +1,9 @@
 # Main
 ```luau
-loadstring(game:HttpGet("https://raw.githubusercontent.com/Butter2605/kaitun/refs/heads/main/main.luau"))()
+loadstring(game:HttpGet("https://raw.githubusercontent.com/Butter2605/kaitun/refs/heads/main/scripts/main.luau"))()
 ```
 
-# Beta (with Fluent)
+# Beta
 ```luau
-loadstring(game:HttpGet("https://raw.githubusercontent.com/Butter2605/kaitun/refs/heads/main/main_ui.luau"))()
+loadstring(game:HttpGet("https://raw.githubusercontent.com/Butter2605/kaitun/refs/heads/main/scripts/test.luau"))()
 ```
